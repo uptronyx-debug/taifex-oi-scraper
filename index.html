@@ -691,12 +691,22 @@
   .sg-bar i{ position:absolute; top:-4px; width:4px; height:15px; border-radius:2px; background:var(--text); transform:translateX(-2px); }
   .sg-ticks{ display:flex; justify-content:space-between; font-family:'Roboto Mono', monospace; font-size:10px; color:var(--text-muted); line-height:1; }
   .sg-kpis{ display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:8px; }
-  .sg-kpi{ background:var(--surface-2); border-radius:6px; padding:7px 9px; min-width:0; }
-  .sg-kpi .l{ font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .sg-kpi .v-row{ display:flex; align-items:baseline; justify-content:space-between; gap:4px; margin:2px 0 1px; }
+  .sg-kpi{ background:var(--surface-2); border-radius:6px; padding:7px 9px 6px; min-width:0; }
+  .sg-kpi .k-top{ display:flex; align-items:center; justify-content:space-between; gap:4px; min-height:18px; }
+  .sg-kpi .l{ font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  .sg-kpi .v-row{ display:flex; align-items:baseline; justify-content:space-between; gap:4px; margin:1px 0 0; }
   .sg-kpi .v{ font-family:'Roboto Mono', monospace; font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.2; }
   .sg-kpi .pr{ font-family:'Roboto Mono', monospace; font-size:10.5px; color:var(--text-muted); white-space:nowrap; }
   .sg-kpi .s{ font-family:'Roboto Mono', monospace; font-size:10.5px; color:var(--text-muted); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sg-kpi .k-foot{ display:flex; align-items:baseline; justify-content:space-between; gap:6px; }
+  .sg-kpi .k-foot .s{ min-width:0; }
+  .sg-kpi .pr-m, .sg-kpi .t-m{ display:none; }
+  .sg-lv{ flex-shrink:0; font-size:10px; line-height:1; padding:2px 6px; border-radius:999px; border:1px solid currentColor; font-weight:600; white-space:nowrap; }
+  .sg-kbar{ position:relative; height:7px; border-radius:4px; margin:5px 0 4px; background:color-mix(in srgb, var(--text) 12%, transparent); overflow:hidden; cursor:help; }
+  .sg-kbar i{ position:absolute; left:0; top:0; bottom:0; border-radius:4px; }
+  .sg-kbar::before, .sg-kbar::after{ content:""; position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--surface-2); z-index:1; }
+  .sg-kbar::before{ left:20%; }
+  .sg-kbar::after{ left:80%; }
   .sg-tag{ font-size:9.5px; padding:0 4px; border-radius:3px; margin-left:4px; vertical-align:1px; border:1px solid var(--short); background:var(--short-soft); color:var(--short); font-weight:600; }
   .sg-tag.hot{ border-color:var(--long); background:color-mix(in srgb, var(--long) 12%, var(--surface)); color:var(--long); }
   .sg-range-bar{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 10px; margin-bottom:4px; }
@@ -761,11 +771,18 @@
     .sg-g-row{ gap:6px; }
     .sg-g-row .big{ font-size:20px; min-width:30px; }
     .sg-kpis{ gap:5px; }
-    .sg-kpi{ padding:4px 7px; }
+    .sg-kpi{ padding:4px 7px 3px; }
+    .sg-kpi .k-top{ min-height:15px; }
     .sg-kpi .l{ font-size:10px; }
     .sg-kpi .v{ font-size:14px; }
     .sg-kpi .pr{ font-size:9.5px; }
     .sg-kpi .s{ font-size:9.5px; }
+    .sg-kpi .pr-d, .sg-kpi .t-d{ display:none; }
+    .sg-kpi .pr-m{ display:inline; }
+    .sg-kpi .t-m{ display:inline; }
+    .sg-lv{ font-size:9px; padding:1px 4px; }
+    .sg-kbar{ height:4px; border-radius:2px; margin:3px 0 2px; }
+    .sg-kbar i{ border-radius:2px; }
     .sg-main{ margin-top:6px; padding-top:6px; gap:6px; }
     .sg-range-bar{ gap:4px; margin-bottom:3px; flex-wrap:nowrap; }
     .sg-range-lbl{ font-size:10.5px; white-space:nowrap; }
@@ -2418,23 +2435,36 @@ function renderSentimentTop(r) {
       </div>
     </div>`;
 
-  const kpi = (lbl, val, pr, md, tag) => `<div class="sg-kpi">
-    <div class="l">${lbl}${tag || ""}</div>
-    <div class="v-row"><span class="v">${val}</span><span class="pr">PR ${pr ?? "—"}</span></div>
-    <div class="s">中位 ${md}</div>
+  // 等級：≥90 極高、80～89 偏高、21～79 正常、11～20 偏低、≤10 極低；cols = [偏高色, 偏低色]
+  const kpi = (lbl, val, pr, md, tag, cols) => {
+    const prTxt = pr ?? "—";
+    const lv = pr == null ? null
+      : pr >= 90 ? ["極高", cols[0]] : pr >= 80 ? ["偏高", cols[0]]
+      : pr <= 10 ? ["極低", cols[1]] : pr <= 20 ? ["偏低", cols[1]]
+      : ["正常", "color-mix(in srgb, var(--text) 45%, transparent)"];
+    const pill = lv ? `<span class="sg-lv" style="color:${lv[1]}">${lv[0]}</span>` : "";
+    const tip = (pr != null ? `PR ${pr}：比近一年 ${pr}% 的交易日高；` : "") + "兩道細線＝PR 20／80（偏低／偏高門檻）";
+    const fill = lv ? `<i style="width:${Math.max(0, Math.min(100, pr))}%;background:${lv[1]}"></i>` : "";
+    return `<div class="sg-kpi">
+    <div class="k-top"><span class="l">${lbl}<span class="t-d">${tag || ""}</span></span>${pill}</div>
+    <div class="v-row"><span class="v">${val}<span class="t-m">${tag || ""}</span></span><span class="pr pr-m">PR ${prTxt}</span></div>
+    <div class="sg-kbar" title="${tip}">${fill}</div>
+    <div class="k-foot"><span class="pr pr-d">PR ${prTxt}</span><span class="s">中位 ${md}</span></div>
   </div>`;
+  };
+  const C_VOL = ["var(--gold)", "var(--margin)"];
 
   const rrTag = estArr.includes("p25") && r.rr != null ? `<span class="sg-tag">推估</span>` : "";
   const pskTag = pEst && !r.over && r.psk != null ? `<span class="sg-tag">推估</span>` : "";
   const cskTag = cEst ? `<span class="sg-tag hot">推估</span>` : "";
 
   kpiEl.innerHTML = `<div class="sg-kpis">
-      ${kpi("ATM IV", r.atm != null ? sgF1(r.atm) + "%" : "—", r.pr_atm, r.md_atm != null ? sgF1(r.md_atm) + "%" : "—")}
-      ${kpi("RV（5 日）", r.rv5 != null ? sgF1(r.rv5) + "%" : "—", r.pr_rv5, r.md_rv5 != null ? sgF1(r.md_rv5) + "%" : "—")}
-      ${kpi("IV/RV", r.ivrv != null ? r.ivrv.toFixed(2) : "—", r.pr_ivrv, r.md_ivrv != null ? r.md_ivrv.toFixed(2) : "—")}
-      ${kpi("25D RR", r.rr == null ? "破表" : sgF1(r.rr), r.pr_rr, sgF1(r.md_rr), rrTag)}
-      ${kpi("Put Skew", r.psk == null ? "破表" : sgF1(r.psk), r.pr_psk, sgF1(r.md_psk), pskTag)}
-      ${kpi("Call Skew", sgSgn(r.csk), r.pr_csk, sgSgn(r.md_csk), cskTag)}
+      ${kpi("ATM IV", r.atm != null ? sgF1(r.atm) + "%" : "—", r.pr_atm, r.md_atm != null ? sgF1(r.md_atm) + "%" : "—", "", C_VOL)}
+      ${kpi("RV（5 日）", r.rv5 != null ? sgF1(r.rv5) + "%" : "—", r.pr_rv5, r.md_rv5 != null ? sgF1(r.md_rv5) + "%" : "—", "", C_VOL)}
+      ${kpi("IV/RV", r.ivrv != null ? r.ivrv.toFixed(2) : "—", r.pr_ivrv, r.md_ivrv != null ? r.md_ivrv.toFixed(2) : "—", "", C_VOL)}
+      ${kpi("25D RR", r.rr == null ? "破表" : sgF1(r.rr), r.pr_rr, sgF1(r.md_rr), rrTag, ["var(--short)", "var(--long)"])}
+      ${kpi("Put Skew", r.psk == null ? "破表" : sgF1(r.psk), r.pr_psk, sgF1(r.md_psk), pskTag, ["var(--short)", "var(--margin)"])}
+      ${kpi("Call Skew", sgSgn(r.csk), r.pr_csk, sgSgn(r.md_csk), cskTag, ["var(--long)", "var(--margin)"])}
     </div>`;
 }
 
