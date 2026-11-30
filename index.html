@@ -2781,8 +2781,8 @@ const SG_HELP_HTML = `<div class="sg-card sg-help">
     <thead><tr><th>名稱</th><th>算法</th><th>近 2 年中位數</th><th>意義</th></tr></thead>
     <tbody>
       <tr><td>ATM IV</td><td>Delta 0.50 的 IV</td><td>約 22%</td><td>整體保費水位，與期交所 VIX 高度相關</td></tr>
-      <tr><td>25D RR</td><td>P25 − C25</td><td>約 +4.3</td><td>賣權相對買權的溢價；台指選常態為正值，以高低判讀</td></tr>
-      <tr><td>Put Skew</td><td>P10 − P25</td><td>約 +3.8</td><td>深價外賣權相對價外賣權的溢價；數值越高，對急跌的避險需求越強</td></tr>
+      <tr><td>25D RR</td><td>P25 − C25</td><td>約 +4.4</td><td>賣權相對買權的溢價；台指選常態為正值，以高低判讀</td></tr>
+      <tr><td>Put Skew</td><td>P10 − P25</td><td>約 +3.9</td><td>深價外賣權相對價外賣權的溢價；數值越高，對急跌的避險需求越強</td></tr>
       <tr><td>Call Skew</td><td>C10 − C25</td><td>約 −0.5</td><td>深價外買權相對價外買權的溢價；常態為負值，轉正代表深價外買權需求升溫</td></tr>
     </tbody>
   </table>
@@ -2806,10 +2806,10 @@ const SG_HELP_HTML = `<div class="sg-card sg-help">
   </ul>
 
   <h4>6. 恐慌刻度</h4>
-  <p>恐慌 ＝〔PR(25D RR) ＋ PR(Put Skew)〕÷ 2<br>例（2026-11-27）：PR(25D RR) 88、PR(Put Skew) 100 → (88 + 100) ÷ 2 ＝ 94。</p>
+  <p>恐慌 ＝〔PR(25D RR) ＋ PR(Put Skew)〕÷ 2<br>例（2026-11-27）：PR(25D RR) 94、PR(Put Skew) 100 → (94 + 100) ÷ 2 ＝ 97。</p>
 
   <h4>7. FOMO 刻度</h4>
-  <p>FOMO ＝〔PR(Call Skew) ＋ (100 − PR(25D RR))〕÷ 2<br>深價外買權需求升溫（Call Skew 偏高），同時賣權溢價偏低（25D RR 偏低）時數值較高。<br>例（2026-11-27）：PR(Call Skew) 5、PR(25D RR) 88 → (5 + 12) ÷ 2 ≈ 8。</p>
+  <p>FOMO ＝〔PR(Call Skew) ＋ (100 − PR(25D RR))〕÷ 2<br>深價外買權需求升溫（Call Skew 偏高），同時賣權溢價偏低（25D RR 偏低）時數值較高。<br>例（2026-11-27）：PR(Call Skew) 25、PR(25D RR) 94 → (25 + 6) ÷ 2 ＝ 15.5，取整為 16。</p>
 
   <h4>8. 分段</h4>
   <table>
