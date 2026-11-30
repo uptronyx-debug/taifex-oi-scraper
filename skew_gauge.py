@@ -213,7 +213,8 @@ def gauge(days):
             if any(k[0] == "c" for k in est):                 # 買權側推估：履約價被漲穿 → FOMO 至少 80
                 fomo = max(fomo, 80)
             r["score"], r["fomo"] = score, fomo
-            r["two_tail"] = bool(r["csk"] is not None and r["csk"] > 0 and g("b5") is not None and r["b5"] <= 0)
+            # 雙尾警示（猴）：恐慌 ≥ 60 且 Call Skew > 0，不看指數方向（2026-11-30 修訂；舊版為 Call Skew > 0 且前 5 日報酬 ≤ 0）
+            r["two_tail"] = bool(r["csk"] is not None and r["csk"] > 0 and score >= 60)
         hist.append(r)
     return days
 

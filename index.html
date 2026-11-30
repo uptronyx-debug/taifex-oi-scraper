@@ -717,7 +717,7 @@
   .sg-chip-btn.on.fear{ border-color:var(--short); background:var(--short-soft); }
   .sg-chip-btn.on.fomo{ border-color:var(--long); background:color-mix(in srgb, var(--long) 12%, var(--surface)); }
   .sg-ch-title{ font-size:11.5px; color:var(--text-muted); margin:4px 0 2px; }
-  .sg-mk-dot{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--purple); vertical-align:-0.5px; margin:0 3px 0 1px; }
+  .sg-mk-monkey{ color:var(--purple); font-weight:700; }
   .sg-mk-sq{ display:inline-block; width:6.5px; height:6.5px; border-radius:1.5px; vertical-align:-0.5px; margin-right:2px; }
   .sg-mk-sq.hot{ background:var(--long); }
   .sg-mk-sq.put{ background:var(--short); margin-right:3px; }
@@ -2655,21 +2655,31 @@ function renderSgCharts() {
     return xlArr.join("");
   };
 
+  const monkFs = isMob ? 9 : 10;
   const buildMarkers = (yIdx, topBound, botBound) => {
     let m = "";
+    let lastMk = null;
     view.forEach((r, i) => {
       if (r.c == null) return;
       const fi = fullIdx.get(r.d);
       const prev = fi > 0 ? rows[fi - 1] : {};
       const xx = x(i), yy = yIdx(r.c);
-      if (sgTwoTail(r) && !sgTwoTail(prev)) {
-        m += `<circle cx="${xx.toFixed(1)}" cy="${Math.min(botBound - 3, yy + 7).toFixed(1)}" r="3.4" fill="var(--purple)"/>`;
-      }
-      if (sgPEst(r) && !sgPEst(prev)) {
+      const pMark = sgPEst(r) && !sgPEst(prev), cMark = sgCEst(r) && !sgCEst(prev);
+      if (pMark) {
         m += `<rect x="${(xx - 3).toFixed(1)}" y="${Math.min(botBound - 6, yy + 7).toFixed(1)}" width="6" height="6" rx="1" fill="var(--short)"/>`;
       }
-      if (sgCEst(r) && !sgCEst(prev)) {
+      if (cMark) {
         m += `<rect x="${(xx - 3).toFixed(1)}" y="${Math.max(topBound, yy - 13).toFixed(1)}" width="6" height="6" rx="1" fill="var(--long)"/>`;
+      }
+      // 雙尾警示（猴）：每個訊號日都標，放在指數線下方（推估方塊之下）；下方空間不足時改標在上方。
+      // 區間較長、相鄰訊號日的字幾乎重疊時，只畫第一個（重疊的字無法辨識，只會糊成一團）
+      if (sgTwoTail(r)) {
+        let by = yy + 7 + (pMark ? 8 : 0) + monkFs - 1;
+        if (by > botBound) by = yy - 5 - (cMark ? 9 : 0);
+        if (!(lastMk && Math.abs(xx - lastMk[0]) < monkFs * 0.8 && Math.abs(by - lastMk[1]) < monkFs * 0.8)) {
+          m += `<text x="${xx.toFixed(1)}" y="${by.toFixed(1)}" font-size="${monkFs}" font-weight="700" fill="var(--purple)" stroke="var(--surface)" stroke-width="2" paint-order="stroke" text-anchor="middle">猴</text>`;
+          lastMk = [xx, by];
+        }
       }
     });
     return m;
@@ -2687,7 +2697,7 @@ function renderSgCharts() {
     return d;
   };
 
-  const titleIdx = `<div class="sg-ch-title">加權指數（<span class="sg-mk-dot" aria-hidden="true"></span>雙尾警示　<span class="sg-mk-sq hot" aria-hidden="true"></span><span class="sg-mk-sq put" aria-hidden="true"></span>推估／破表，連續出現只標第一天）</div>`;
+  const titleIdx = `<div class="sg-ch-title">加權指數（<span class="sg-mk-monkey">猴</span>＝雙尾警示；<span class="sg-mk-sq hot" aria-hidden="true"></span><span class="sg-mk-sq put" aria-hidden="true"></span>推估／破表連續出現只標第一天）</div>`;
 
   const h1 = isMob ? 78 : 132, p1T = isMob ? 11 : 15, p1B = isMob ? 9 : 11, plotH1 = h1 - p1T - p1B;
   const T1 = niceTicks(Math.min(...cs), Math.max(...cs), 4);
@@ -2809,7 +2819,7 @@ const SG_HELP_HTML = `<div class="sg-card sg-help">
   <p>恐慌 ＝〔PR(25D RR) ＋ PR(Put Skew)〕÷ 2<br>例（2026-11-27）：PR(25D RR) 94、PR(Put Skew) 100 → (94 + 100) ÷ 2 ＝ 97。</p>
 
   <h4>7. FOMO 刻度</h4>
-  <p>FOMO ＝〔PR(Call Skew) ＋ (100 − PR(25D RR))〕÷ 2<br>深價外買權需求升溫（Call Skew 偏高），同時賣權溢價偏低（25D RR 偏低）時數值較高。<br>例（2026-11-27）：PR(Call Skew) 25、PR(25D RR) 94 → (25 + 6) ÷ 2 ＝ 15.5，取整為 16。</p>
+  <p>FOMO ＝〔PR(Call Skew) ＋ (100 − PR(25D RR))〕÷ 2<br>深價外買權需求升溫（Call Skew 偏高），同時賣權溢價偏低（25D RR 偏低）時數值較高。<br>例（2026-11-27）：PR(Call Skew) 25、PR(25D RR) 94 → (25 + 6) ÷ 2 ≈ 16。</p>
 
   <h4>8. 分段</h4>
   <table>
@@ -2822,10 +2832,10 @@ const SG_HELP_HTML = `<div class="sg-card sg-help">
       <tr><td>0～20</td><td>極度安逸：賣權溢價處於近一年最低區間</td><td>冷清：深價外買權需求低迷</td></tr>
     </tbody>
   </table>
-  <p>兩個刻度大致呈反向，但並非單純鏡像；兩者同時偏高時，即為雙尾警示。</p>
+  <p>兩個刻度大致呈反向，但並非單純鏡像。</p>
 
-  <h4>9. 雙尾警示</h4>
-  <p>加權指數前 5 日報酬 ≤ 0，且 Call Skew > 0：下跌期間買權、賣權兩側同時出現避險需求，市場預期波動擴大但方向不明。此標示不代表止跌。</p>
+  <h4>9. 雙尾警示（猴）</h4>
+  <p>恐慌刻度 ≥ 60，且 Call Skew > 0。賣權溢價處於高檔之際，深價外買權溢價同步轉正，顯示市場對下跌與上漲兩側的尾部風險同時定價。2024-10 至 2026-11 資料期間共 19 個交易日出現此訊號，其後五個交易日的實現波動中位數約為全期間的 1.8 倍，指數淨變動反而較小，多呈雙向劇烈震盪。本標示不具方向意涵，亦不代表止跌。</p>
 
   <h4>10. 微笑曲線</h4>
   <p>五個點為 P10、P25、價平、C25、C10 的 IV 減去價平 IV（價平固定為 0），灰色虛線為該日當時近一年的中位數形狀。左側高於灰線越多，賣權溢價越高；右側上揚，代表深價外買權需求升溫。曲線整體上下平移（IV 整體變動）不影響形狀判讀。</p>
