@@ -25,6 +25,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;600&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script>
   try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  // 介面版本：?ui=2 預覽新版（記在 localStorage），?ui=1 切回
+  try {
+    const q = new URLSearchParams(location.search).get("ui");
+    if (q === "1" || q === "2") localStorage.setItem("ui", q);
+    if (localStorage.getItem("ui") === "2") document.documentElement.classList.add("ui2");
+  } catch (e) {}
 </script>
 <style>
   /* 深（預設）：配合 LOGO 的暖黑 */
@@ -896,6 +902,107 @@
     .tabs{ padding:0 4px; }
     .tab{ font-size:12px; padding:10px 2px; letter-spacing:-0.02em; }
     .top-grid{ grid-template-columns:1fr; gap:14px; }
+  }
+
+  /* ===== UI v2：少線條，用留白與底色分層（html.ui2） =====
+     原則：可點的東西有底色（選中＝強調底色＋實心點）；資訊本身不加框、不加分隔線，只靠留白分組。 */
+  html.ui2{ --hair:color-mix(in srgb, var(--divider) 55%, transparent); }
+  html.ui2 header{ border-bottom:none; }
+  html.ui2.is-scrolled header{ box-shadow:0 1px 0 var(--hair); }
+  html.ui2 .tabs{ border-bottom-color:var(--hair); }
+  html.ui2 .theme-toggle{ border-color:transparent; }
+  html.ui2 footer{ border-top:none; }
+
+  /* 卡片：去外框，靠底色區分 */
+  html.ui2 #summary, html.ui2 #trend, html.ui2 #strikeSection, html.ui2 .card, html.ui2 .sg-card{
+    border:none; border-radius:14px; background:var(--surface); padding:24px 28px; margin-bottom:18px;
+  }
+  html.ui2 .sg-cockpit{ padding:16px 22px 18px; }
+  html.ui2 .card h2, html.ui2 #trend h2, html.ui2 #strikeSection h2{ font-size:18px; }
+  html.ui2 .card .sub, html.ui2 .strike-sub{ margin-bottom:16px; }
+
+  /* 關鍵數字：不畫上下線 */
+  html.ui2 .stat-grid{ border:none; padding:2px 0; gap:12px 16px; margin-bottom:8px; }
+  html.ui2 .stat{ padding:4px 2px; }
+  html.ui2 .stat-value{ font-size:22px; }
+
+  /* 可點選的數字格：有底色＋右上空心點；選中：強調底色＋實心點 */
+  html.ui2 .stat.clickable{ position:relative; border:none; background:var(--surface-2); border-radius:12px; padding:10px 14px; }
+  html.ui2 .stat.clickable .stat-label{ padding-right:14px; }
+  html.ui2 .stat.clickable::after{ content:""; position:absolute; top:13px; right:13px; width:8px; height:8px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--text-muted); }
+  html.ui2 .stat.clickable:hover{ border:none; background:color-mix(in srgb, var(--accent) 7%, var(--surface-2)); }
+  html.ui2 .stat.clickable.selected{ border:none; background:var(--accent-soft); }
+  html.ui2 .stat.clickable.selected::after{ box-shadow:none; background:var(--accent); }
+  html.ui2 .stat.clickable.selected .stat-label{ color:var(--accent); font-weight:600; }
+
+  /* 控制項：用底色，不用外框 */
+  html.ui2 .seg{ border:none; background:var(--surface-2); border-radius:10px; padding:3px; }
+  html.ui2 .seg button{ border-radius:8px; }
+  html.ui2 .anchor-row select, html.ui2 .anchor-reset, html.ui2 .sg-reset, html.ui2 .sg-chip-btn{ border-color:transparent; background:var(--surface-2); }
+  html.ui2 .sg-chip-btn.on.fear{ border-color:transparent; background:var(--short-soft); }
+  html.ui2 .sg-chip-btn.on.fomo{ border-color:transparent; background:var(--long-soft); }
+  html.ui2 .sg-reset:hover, html.ui2 .anchor-reset:hover{ border-color:transparent; background:color-mix(in srgb, var(--accent) 10%, var(--surface-2)); }
+
+  /* 卡片內的分隔線全部拿掉，改成留白或淺底說明列 */
+  html.ui2 .settle-result, html.ui2 .low-line{ border:none; background:var(--surface-2); border-radius:10px; padding:10px 14px; margin-bottom:14px; }
+  html.ui2 .swing-panel{ border:none; background:var(--surface-2); border-radius:12px; padding:14px 16px; }
+  html.ui2 .oi-cards{ border:none; gap:12px 28px; }
+  html.ui2 .oi-cards > .oi-card + .oi-card{ border:none; }
+  html.ui2 .trend-grid{ gap:28px; }
+  html.ui2 .trend-grid > .trend-inst + .trend-inst{ border:none; padding-left:0; }
+  html.ui2 .lad{ border-bottom:none; border-radius:8px; }
+  html.ui2 .lad.now{ border-bottom:none; background:var(--accent-soft); }
+
+  /* 表格：只留表頭一條細線，列與列用淡底色交錯 */
+  html.ui2 .trend-table th, html.ui2 .trend-table td{ border-bottom:none; padding:7px 6px; }
+  html.ui2 .trend-table thead th{ border-bottom:1px solid var(--hair); }
+  html.ui2 .trend-table tbody tr:nth-child(even) td{ background:color-mix(in srgb, var(--surface-2) 60%, transparent); }
+  html.ui2 .trend-table tbody td:first-child{ border-radius:6px 0 0 6px; }
+  html.ui2 .trend-table tbody td:last-child{ border-radius:0 6px 6px 0; }
+  html.ui2 .sg-help th, html.ui2 .sg-help td{ border-bottom:none; }
+  html.ui2 .sg-help thead th{ border-bottom:1px solid var(--hair); }
+  html.ui2 .sg-help tbody tr:nth-child(even) td{ background:color-mix(in srgb, var(--surface-2) 60%, transparent); }
+
+  /* 長表格先顯示 10 筆 */
+  html.ui2 table.clp:not(.open) tbody tr:nth-child(n+11){ display:none; }
+  .clp-btn{ display:block; margin:10px auto 0; background:var(--surface-2); border:none; color:var(--text-muted); border-radius:999px; padding:6px 16px; font-size:12px; font-family:inherit; cursor:pointer; }
+  .clp-btn:hover{ color:var(--text); }
+
+  /* 圖表格線變淡 */
+  html.ui2 svg line[stroke="var(--divider)"]{ stroke:var(--hair); }
+
+  /* 情緒刻度：拿掉刻度、指標格、微笑曲線之間的分隔線 */
+  html.ui2 .sg-gauges{ border:none; gap:24px; padding:2px 0 6px; }
+  html.ui2 .sg-gauges > .sg-gauge + .sg-gauge{ border:none; padding-left:0; }
+  html.ui2 .sg-gauge{ padding:4px 0; }
+  html.ui2 .sg-kpis{ gap:6px 18px; }
+  html.ui2 .sg-kpis > .sg-kpi{ border:none !important; padding:6px 0; }
+  html.ui2 .sg-main{ border-top:none; margin-top:12px; padding-top:4px; }
+  html.ui2 .sg-smile-col{ border-left:none; padding-left:4px; }
+  html.ui2 .sg-est.put, html.ui2 .sg-est.hot{ border:none; border-radius:10px; padding:8px 12px; }
+  html.ui2 .sg-est.put{ background:var(--short-soft); }
+  html.ui2 .sg-est.hot{ background:var(--long-soft); }
+
+  @media (max-width:860px){
+    html.ui2 .sg-kpis-wrap{ border-top:none; }
+    html.ui2 .sg-kpis{ gap:4px 12px; }
+    html.ui2 .sg-smile-col{ border-top:none; padding-left:0; }
+  }
+  /* 手機／平板：區塊之間只用留白；每頁的關鍵數字放進淺底區塊當視覺起點 */
+  @media (max-width:1024px){
+    html.ui2 #summary, html.ui2 #trend, html.ui2 #strikeSection, html.ui2 .card, html.ui2 .sg-card{
+      background:transparent; border:none !important; border-radius:0; padding:10px 0 22px; margin:0;
+    }
+    html.ui2 .stat-grid, html.ui2 #summary .signal-row{ background:var(--surface); border-radius:14px; padding:12px 14px; }
+    html.ui2 #summary{ padding-top:6px; }
+    html.ui2 .stat.clickable{ background:var(--surface-2); }
+    html.ui2 .trend-grid > .trend-inst + .trend-inst{ margin-top:24px; padding-top:0; }
+  }
+  @media (max-width:700px){
+    html.ui2 .stat-value{ font-size:19px; }
+    html.ui2 .stat.clickable{ padding:9px 11px; }
+    html.ui2 .stat.clickable::after{ top:11px; right:11px; }
+    html.ui2 .trend-table th, html.ui2 .trend-table td{ padding:7px 4px; }
   }
 </style>
 <script>
@@ -3321,6 +3428,33 @@ window.addEventListener("hashchange", () => {
       document.getElementById("visitCount").textContent = j.value.toLocaleString();
       document.getElementById("visitRow").style.display = "block";
     }).catch(() => {});
+})();
+</script>
+<script>
+// UI v2：長表格先顯示 10 筆，其餘按「顯示全部」展開（重繪後自動重新套用）
+(() => {
+  if (!document.documentElement.classList.contains("ui2")) return;
+  const LIMIT = 12;
+  const apply = () => {
+    document.querySelectorAll(".tab-panel table.trend-table:not([data-clp])").forEach(t => {
+      t.dataset.clp = "1";
+      const n = t.tBodies[0] ? t.tBodies[0].rows.length : 0;
+      if (n <= LIMIT || t.classList.contains("settle-quad") || t.classList.contains("settle-chip")) return;
+      t.classList.add("clp");
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "clp-btn";
+      const label = () => t.classList.contains("open") ? "收合" : `顯示全部 ${n} 筆`;
+      b.textContent = label();
+      b.onclick = () => { t.classList.toggle("open"); b.textContent = label(); };
+      (t.closest(".table-scroll") || t).after(b);
+    });
+  };
+  const start = () => {
+    apply();
+    const pager = document.getElementById("tabPager");
+    if (pager) new MutationObserver(apply).observe(pager, { childList: true, subtree: true });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 </script>
 <script defer src="https://api.uptronyx.com/t.js"></script>
