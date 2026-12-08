@@ -945,7 +945,7 @@
 
   /* 卡片內的分隔線全部拿掉，改成留白或淺底說明列 */
   html.ui2 .settle-result, html.ui2 .low-line{ border:none; background:var(--surface-2); border-radius:10px; padding:10px 14px; margin-bottom:14px; }
-  html.ui2 .swing-panel{ border:none; background:var(--surface-2); border-radius:12px; padding:14px 16px; }
+  html.ui2 .swing-panel{ border:none; background:transparent; border-radius:0; padding:4px 0 0; margin:22px 0 8px; }
   html.ui2 .oi-cards{ border:none; gap:12px 28px; }
   html.ui2 .oi-cards > .oi-card + .oi-card{ border:none; }
   html.ui2 .trend-grid{ gap:28px; }
@@ -985,7 +985,8 @@
 
   @media (max-width:860px){
     html.ui2 .sg-kpis-wrap{ border-top:none; }
-    html.ui2 .sg-kpis{ gap:4px 12px; }
+    html.ui2 .sg-kpis{ gap:2px 12px; }
+    html.ui2 .sg-kpis > .sg-kpi{ padding:5px 0 4px; }
     html.ui2 .sg-smile-col{ border-top:none; padding-left:0; }
   }
   /* 手機／平板：區塊之間只用留白；每頁的關鍵數字放進淺底區塊當視覺起點 */
@@ -3003,7 +3004,20 @@ function renderSgCharts() {
   sgApplyDay(cur);
 }
 
-const SG_HELP_HTML = `<div class="sg-card sg-help">
+// 指標說明：中位數依目前資料期間即時計算（資料每天累積，數字跟著更新）
+function sgHelpHtml() {
+  const rows = (SKEW_DATA && SKEW_DATA.rows) || [];
+  const med = k => {
+    const v = rows.map(r => r[k]).filter(x => x != null).sort((a, b) => a - b);
+    if (!v.length) return null;
+    const m = v.length >> 1;
+    return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+  };
+  const sgn1 = x => x == null ? "—" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(1);
+  const mAtm = med("atm"), mIvrv = med("ivrv");
+  const since = rows.length ? rows[0].d.slice(0, 7) : "";
+  const mdHead = since ? `中位數（${since} 起）` : "中位數";
+  return `<div class="sg-card sg-help">
   <h3>指標說明</h3>
   <h4>1. 指標概要</h4>
   <p>恐慌刻度衡量市場對下跌避險的需求強度；FOMO 刻度衡量市場追逐上漲的程度。兩者皆為 0～100，以當日之前 250 個交易日（約一年）為比較基準。</p>
@@ -3024,12 +3038,12 @@ const SG_HELP_HTML = `<div class="sg-card sg-help">
 
   <h4>3. 五個 IV 位置與三個價差</h4>
   <table>
-    <thead><tr><th>名稱</th><th>算法</th><th>近 2 年中位數</th><th>意義</th></tr></thead>
+    <thead><tr><th>名稱</th><th>算法</th><th>${mdHead}</th><th>意義</th></tr></thead>
     <tbody>
-      <tr><td>ATM IV</td><td>Delta 0.50 的 IV</td><td>約 22%</td><td>整體保費水位，與期交所 VIX 高度相關</td></tr>
-      <tr><td>25D RR</td><td>P25 − C25</td><td>約 +4.4</td><td>賣權相對買權的溢價；台指選常態為正值，以高低判讀</td></tr>
-      <tr><td>Put Skew</td><td>P10 − P25</td><td>約 +3.9</td><td>深價外賣權相對價外賣權的溢價；數值越高，對急跌的避險需求越強</td></tr>
-      <tr><td>Call Skew</td><td>C10 − C25</td><td>約 −0.5</td><td>深價外買權相對價外買權的溢價；常態為負值，轉正代表深價外買權需求升溫</td></tr>
+      <tr><td>ATM IV</td><td>Delta 0.50 的 IV</td><td>約 ${mAtm == null ? "—" : Math.round(mAtm) + "%"}</td><td>整體保費水位，與期交所 VIX 高度相關</td></tr>
+      <tr><td>25D RR</td><td>P25 − C25</td><td>約 ${sgn1(med("rr"))}</td><td>賣權相對買權的溢價；台指選常態為正值，以高低判讀</td></tr>
+      <tr><td>Put Skew</td><td>P10 − P25</td><td>約 ${sgn1(med("psk"))}</td><td>深價外賣權相對價外賣權的溢價；數值越高，對急跌的避險需求越強</td></tr>
+      <tr><td>Call Skew</td><td>C10 − C25</td><td>約 ${sgn1(med("csk"))}</td><td>深價外買權相對價外買權的溢價；常態為負值，轉正代表深價外買權需求升溫</td></tr>
     </tbody>
   </table>
   <p>P10＝Delta −0.10 賣權、P25＝Delta −0.25 賣權、C25＝Delta +0.25 買權、C10＝Delta +0.10 買權。10D RR（P10 − C10）等於 25D RR ＋ Put Skew − Call Skew，資訊重複，不另採用。</p>
@@ -3039,7 +3053,7 @@ const SG_HELP_HTML = `<div class="sg-card sg-help">
     <thead><tr><th>名稱</th><th>說明</th></tr></thead>
     <tbody>
       <tr><td>RV（5 日）</td><td>加權指數近 5 個交易日日報酬（ln 今收／昨收）的標準差 × √252，以年化百分比表示，代表近期實際波動，單位與 IV 相同</td></tr>
-      <tr><td>IV/RV</td><td>ATM IV ÷ RV。大於 1：隱含波動高於近期實際波動，屬常態（近 2 年中位數約 1.4）；小於 1：近期實際波動高於隱含波動，多見於急漲急跌期間</td></tr>
+      <tr><td>IV/RV</td><td>ATM IV ÷ RV。大於 1：隱含波動高於近期實際波動，屬常態（${since ? since + " 起" : ""}中位數約 ${mIvrv == null ? "—" : mIvrv.toFixed(1)}）；小於 1：近期實際波動高於隱含波動，多見於急漲急跌期間</td></tr>
     </tbody>
   </table>
   <p>RV 僅反映過去 5 個交易日，IV 為市場對未來的定價；急跌後 RV 驟升使 IV/RV 低於 1，也可能反映市場預期波動將趨緩。IV/RV 僅以價平計算，Put Skew 陡峭時，可能同時出現價平 IV 偏低、深價外賣權 IV 偏高的情形。</p>
@@ -3088,6 +3102,7 @@ const SG_HELP_HTML = `<div class="sg-card sg-help">
   </table>
   <p>微笑曲線上，推估的點以空心圓表示，無法計算的點不繪製。</p>
 </div>`;
+}
 
 function renderSentiment() {
   const box = document.getElementById("sentimentBox");
@@ -3131,7 +3146,7 @@ function renderSentiment() {
       </div>
       <div id="sgEstMob" class="sg-est sg-est-mob" hidden></div>
     </div>
-    ${SG_HELP_HTML}`;
+    ${sgHelpHtml()}`;
 
   renderSgCtrlBar();
   renderSgCharts();
