@@ -124,21 +124,6 @@
   }
   #status.error{color:var(--long);}
 
-  /* ---------- Summary ---------- */
-  #summary{
-    background:var(--surface);
-    border:1px solid var(--divider);
-    border-left:3px solid var(--text-muted);
-    border-radius:6px;
-    padding:14px 16px;
-    margin-bottom:16px;
-  }
-  #summary h2{
-    font-family:'Noto Serif TC', serif;
-    font-weight:700;
-    font-size:14px;
-    margin:0 0 8px;
-  }
   .lamp-row{
     display:grid;
     grid-template-columns:repeat(4, 1fr);
@@ -270,74 +255,6 @@
     color:var(--text-muted);
     margin-bottom:14px;
   }
-  .oi-summary{
-    margin-bottom:12px;
-  }
-  .oi-summary h3{
-    font-family:'Noto Sans TC', sans-serif;
-    font-weight:600;
-    font-size:11px;
-    color:var(--text-muted);
-    margin:0 0 6px;
-  }
-  .oi-cards{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:0;
-    border-top:1px solid var(--divider);
-    border-bottom:1px solid var(--divider);
-  }
-  @media (max-width:700px){
-    .oi-cards{grid-template-columns:1fr;}
-  }
-  .oi-card{
-    border:none;
-    border-radius:0;
-    padding:8px 10px;
-    background:transparent;
-  }
-  .call-card, .put-card{ background:transparent; }
-  @media (min-width:701px){
-    .oi-cards > .oi-card + .oi-card{ border-left:1px solid var(--divider); }
-  }
-  @media (max-width:700px){
-    .oi-cards > .oi-card + .oi-card{ border-top:1px solid var(--divider); }
-  }
-  .oi-card-title{
-    font-family:'Noto Sans TC', sans-serif;
-    font-weight:600;
-    font-size:11px;
-    color:var(--text-muted);
-    text-align:center;
-    margin-bottom:6px;
-  }
-  .oi-card-row{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:6px;
-    text-align:center;
-  }
-  .oi-label{
-    font-size:9px;
-    color:var(--text-muted);
-    margin-bottom:3px;
-  }
-  .oi-pill{
-    background:transparent;
-    border:none;
-    border-radius:0;
-    padding:2px 0;
-    font-family:'Roboto Mono', monospace;
-    font-size:13px;
-    font-weight:700;
-  }
-  .oi-pill.call{ color:var(--long); }
-  .oi-pill.put{ color:var(--short); }
-  .oi-pill-sub{
-    font-size:9px;
-    color:var(--text-muted);
-    margin-top:2px;
-  }
 
   .strike-chart{
     max-height:520px;
@@ -364,7 +281,6 @@
     .strike-row{ height:16px; }
     .strike-label-call, .strike-label-put{ font-size:9.5px; }
     .strike-price{ font-size:10px; }
-    .oi-pill{ font-size:12px; padding:4px 2px; }
   }
   .strike-row.hi-call .strike-price{ color:var(--long); font-weight:700; }
   .strike-row.hi-put  .strike-price{ color:var(--short); font-weight:700; }
@@ -493,7 +409,6 @@
   .tabs{ margin:0 0 20px; }
 
   /* 燈號：一行看完 */
-  #summary{ border:none; border-radius:8px; padding:12px 18px; margin-bottom:20px; }
   .signal-row{ display:flex; align-items:center; gap:10px 28px; flex-wrap:wrap; }
   .signal-title{ font-size:13px; color:var(--text-muted); font-weight:600; }
   .signal-date{ margin-left:auto; font-family:'Roboto Mono', monospace; font-size:12px; color:var(--text-muted); white-space:nowrap; }
@@ -566,8 +481,6 @@
   .trend-table tbody tr:last-child td{ border-bottom:none; }
   .stat:not(.clickable){ border-color:transparent; }
   .stat.main:not(.clickable){ border-color:transparent; }
-  .oi-card{ border:none; }
-  .oi-pill{ border:none; background:transparent; }
 
   .anchor-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; font-size:13px; color:var(--text-muted); margin-bottom:12px; }
   .anchor-row select{ background:var(--surface-2); color:var(--text); border:1px solid var(--divider-strong); border-radius:8px; padding:4px 8px; font-family:inherit; font-size:13px; }
@@ -867,9 +780,6 @@
       background:transparent; border:none; border-radius:0;
       padding:12px 0; margin-bottom:0; box-shadow:none;
     }
-    #summary + #trend[style*="block"],
-    #trend + #strikeSection[style*="block"],
-    #summary + #strikeSection[style*="block"],
     .card + .card,
     .sg-card + .sg-card,
     #settleBox .settle-grid > .card,
@@ -913,8 +823,21 @@
   .card-head:not(:has(+ .sub)){ margin-bottom:12px; }
   .card-note{ font-size:11.5px; color:var(--text-muted); margin-top:10px; line-height:1.6; }
   .warn-text{ color:var(--gold); }
-  #summary .card-head h2{ font-size:15px; }
-  #summary .signal-row{ gap:10px 32px; }
+  /* 履約價：最大未平倉小表 */
+  .oi-mini{ display:grid; grid-template-columns:auto auto auto; justify-content:start; align-items:baseline; gap:4px 28px; margin:0 0 14px; font-size:12px; }
+  .oi-h{ font-size:11px; color:var(--text-muted); }
+  .oi-side{ font-weight:600; }
+  .oi-side.call{ color:var(--long); }
+  .oi-side.put{ color:var(--short); }
+  .oi-v{ white-space:nowrap; }
+  .oi-v b{ font-family:'Roboto Mono', monospace; font-size:14px; font-weight:700; margin-right:6px; }
+  .oi-v i{ font-style:normal; font-size:11px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
+  @media (max-width:420px){ .oi-mini{ gap:4px 16px; } }
+  /* 部位變化：各法人標題旁的當日型態 */
+  .inst-head{ display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; margin-bottom:8px; }
+  .inst-head h3{ margin:0 !important; }
+  .inst-pat{ display:inline-flex; align-items:baseline; gap:6px; font-size:12px; }
+  .inst-pat-k, .inst-pat-l{ color:var(--text-muted); }
   .sg-title{ margin-bottom:10px; }
   .sg-title .card-head h2{ font-size:20px; }
 
@@ -973,11 +896,16 @@
   details.sg-help > summary .muted{ font-family:'Noto Sans TC', sans-serif; font-weight:400; font-size:12px; }
   details.sg-help[open] > summary{ margin-bottom:8px; }
 
-  /* 頁尾：置中、三行 */
-  footer{ text-align:center; font-size:12px; line-height:1.9; color:var(--text-muted); }
-  .foot-src a{ color:var(--text-muted); text-underline-offset:2px; }
+  /* 頁尾：來源可收合、更新與瀏覽分行，皆靠左；只有版權置中 */
+  footer{ text-align:left; font-size:12px; line-height:1.9; color:var(--text-muted); }
+  details.foot-src > summary{ cursor:pointer; list-style:none; display:inline-flex; align-items:baseline; gap:6px; }
+  details.foot-src > summary::-webkit-details-marker{ display:none; }
+  details.foot-src > summary::before{ content:"＋"; }
+  details.foot-src[open] > summary::before{ content:"－"; }
+  #srcNote{ padding:2px 0 4px 1.5em; }
+  #srcNote a{ display:block; width:fit-content; color:var(--text-muted); text-underline-offset:2px; }
   .foot-meta{ font-variant-numeric:tabular-nums; }
-  .foot-copy{ justify-content:center; margin-top:10px; gap:18px; }
+  .foot-copy{ justify-content:center; text-align:center; margin-top:10px; gap:18px; }
 
   @media (max-width:1024px){
     .subnav-wrap{ top:0; margin:0 -2px 2px; padding:8px 2px 10px; }
@@ -1026,8 +954,6 @@
   /* 卡片內的分隔線全部拿掉，改成留白或淺底說明列 */
   html.ui2 .settle-result, html.ui2 .low-line{ border:none; background:var(--surface-2); border-radius:10px; padding:10px 14px; margin-bottom:14px; }
   html.ui2 .swing-panel{ border:none; background:transparent; border-radius:0; padding:4px 0 0; margin:22px 0 8px; }
-  html.ui2 .oi-cards{ border:none; gap:12px 28px; }
-  html.ui2 .oi-cards > .oi-card + .oi-card{ border:none; }
   html.ui2 .trend-grid{ gap:28px; }
   html.ui2 .trend-grid > .trend-inst + .trend-inst{ border:none; padding-left:0; }
   html.ui2 .lad{ border-bottom:none; border-radius:8px; }
@@ -1074,8 +1000,7 @@
     html.ui2 #summary, html.ui2 #trend, html.ui2 #strikeSection, html.ui2 .card, html.ui2 .sg-card{
       background:transparent; border:none !important; border-radius:0; padding:10px 0 22px; margin:0;
     }
-    html.ui2 .stat-grid, html.ui2 .etf-sum{ background:var(--surface); border-radius:14px; padding:12px 14px; }
-    html.ui2 #summary{ background:var(--surface) !important; border-radius:14px !important; padding:12px 14px !important; margin:6px 0 4px !important; }
+    html.ui2 .stat-grid, html.ui2 .etf-sum, html.ui2 .oi-mini{ background:var(--surface); border-radius:14px; padding:12px 14px; }
     html.ui2 .stat.clickable{ background:var(--surface-2); }
     html.ui2 .trend-grid > .trend-inst + .trend-inst{ margin-top:24px; padding-top:0; }
   }
@@ -1141,7 +1066,6 @@
   <div class="tab-pager" id="tabPager">
   <section class="tab-panel active" id="panel-options">
     <div id="status">資料載入中…</div>
-    <div id="summary" style="display:none;"></div>
     <div class="subnav-wrap" id="subnav-options"></div>
     <div id="trend" data-sub="fi dl" style="display:none;"></div>
     <div id="strikeSection" data-sub="strike" style="display:none;"></div>
@@ -1177,8 +1101,9 @@
   </div>
 
   <footer>
-    <div class="foot-src">資料來源：<span id="srcNote"></span></div>
-    <div class="foot-meta"><span id="updateNote"></span><span id="lastChecked"></span><span id="visitRow" style="display:none;">・瀏覽 <span id="visitCount"></span> 次</span></div>
+    <details class="foot-src"><summary>資料來源</summary><div id="srcNote"></div></details>
+    <div class="foot-meta"><span id="updateNote"></span><span id="lastChecked"></span></div>
+    <div class="foot-meta" id="visitRow" style="display:none;">瀏覽 <span id="visitCount"></span> 次</div>
     <div class="foot-copy"><span>uptronyx.com © <span id="cpYear">2026</span></span><a href="mailto:hi@uptronyx.com">hi@uptronyx.com</a></div>
   </footer>
 
@@ -1252,11 +1177,6 @@ function lampRowHtml(litKey) {
   }).join("")}</div>`;
 }
 
-function signalHtml(who, key) {
-  const p = PATTERNS[key];
-  return `<div class="signal"><span class="signal-who">${who}</span>
-    <span class="chip ${p.cls}" title="${p.label}">${p.icon}<b>${p.formula}</b></span></div>`;
-}
 // 卡片標題列：標題在左、資料日期固定在右；下一行只放一句說明
 const fmtDay = d => d ? String(d).replace(/-/g, "/") : "";
 function cardHead(title, date, desc) {
@@ -1264,7 +1184,7 @@ function cardHead(title, date, desc) {
 }
 // 分頁內切換：同一分頁有不同資訊時，一次只顯示一塊（記住上次的選擇）
 const SUBVIEWS = {
-  options: [["fi", "外資部位"], ["dl", "自營商部位"], ["strike", "履約價分佈"]],
+  options: [["strike", "履約價分佈"], ["fi", "外資部位"], ["dl", "自營商部位"]],
   settle: [["chip", "法人籌碼"], ["ladder", "當週撐壓"], ["bt", "回測"]],
   futures: [["fut", "外資大台"], ["etf", "正2 ETF"]],
   margin: [["mg", "融資 vs 大盤"], ["top", "個股排行"]],
@@ -1307,19 +1227,6 @@ Object.keys(SUBVIEWS).forEach(tab => {
   const slot = document.getElementById("subnav-" + tab);
   if (slot) slot.innerHTML = subNavHtml(tab);
 });
-
-function renderSummary(latestRows, latestDate) {
-  const box = document.getElementById("summary");
-  const foreignLegs = getLegs(latestRows, "foreign");
-  const dealerLegs  = getLegs(latestRows, "dealer");
-  if (!foreignLegs || !dealerLegs) { box.style.display = "none"; return; }
-  box.innerHTML = `${cardHead("當日部位型態", latestDate, "")}
-    <div class="signal-row">
-      ${signalHtml("外資", classify(foreignLegs).key)}
-      ${signalHtml("自營商", classify(dealerLegs).key)}
-    </div>`;
-  box.style.display = "block";
-}
 
 function buildSeries(allRows, institution, dates) {
   return dates.map(d => {
@@ -1453,19 +1360,27 @@ function renderTrend(allRows) {
 
   const foreignSeries = buildSeries(allRows, "foreign", dates);
   const dealerSeries  = buildSeries(allRows, "dealer", dates);
+  // 當日部位型態：放在各法人的標題旁（取全資料最新一天，不受期間切換影響）
+  const lastDay = allRows.reduce((m, r) => r.date > m ? r.date : m, allRows[0].date);
+  const lastRows = allRows.filter(r => r.date === lastDay);
+  const patHtml = inst => {
+    const legs = getLegs(lastRows, inst); if (!legs) return "";
+    const p = PATTERNS[classify(legs).key];
+    return `<span class="inst-pat"><span class="inst-pat-k">當日型態</span><span class="chip ${p.cls}">${p.icon}<b>${p.formula}</b></span><span class="inst-pat-l">${p.label}</span></span>`;
+  };
 
   box.innerHTML = `
     ${cardHead("部位變化", dates[dates.length - 1], "四種部位的未平倉金額（億元）")}
     ${periodHead("未平倉金額", "opt", dates)}
     <div class="trend-grid">
       <div class="trend-inst" data-sub="fi">
-        <h3>外資</h3>
+        <div class="inst-head"><h3>外資</h3>${patHtml("foreign")}</div>
         ${CHART_LEGEND}
         ${lineChartSvg(foreignSeries, dates)}
         ${trendTableHtml(dates, foreignSeries)}
       </div>
       <div class="trend-inst" data-sub="dl">
-        <h3>自營商</h3>
+        <div class="inst-head"><h3>自營商</h3>${patHtml("dealer")}</div>
         ${CHART_LEGEND}
         ${lineChartSvg(dealerSeries, dates)}
         ${trendTableHtml(dates, dealerSeries)}
@@ -1476,26 +1391,25 @@ function renderTrend(allRows) {
 }
 
 function render(rows) {
-  const latestDate = rows.reduce((max, r) => r.date > max ? r.date : max, rows[0].date);
-  const latestRows = rows.filter(r => r.date === latestDate);
-
-  renderSummary(latestRows, latestDate);
   document.getElementById("status").style.display = "none";
 }
 
 const STRIKE_CSV_URL = "data/txo_strike_oi.csv";
 
-function daysUntil(expiryYYYYMMDD, latestDateStr) {
-  const y = Number(expiryYYYYMMDD.slice(0, 4));
-  const m = Number(expiryYYYYMMDD.slice(4, 6)) - 1;
-  const d = Number(expiryYYYYMMDD.slice(6, 8));
-  const expiryDate = new Date(y, m, d);
-  const [ly, lm, ld] = latestDateStr.split("/").map(Number);
-  const latest = new Date(ly, lm - 1, ld);
-  const diffDays = Math.round((expiryDate - latest) / 86400000);
-  const expiryDisplay = `${y}/${String(m + 1).padStart(2, "0")}/${String(d).padStart(2, "0")}`;
-  return { diffDays, expiryDisplay };
+// 倒數以「現在」到結算日 13:30（台北）計算，每分鐘更新
+let STRIKE_EXPIRY = null;
+const fmtExpiry = e => `${e.slice(0, 4)}/${e.slice(4, 6)}/${e.slice(6, 8)}`;
+function settleCountdown(e) {
+  const t = Date.UTC(+e.slice(0, 4), +e.slice(4, 6) - 1, +e.slice(6, 8), 5, 30); // 13:30 UTC+8
+  const mins = Math.floor((t - Date.now()) / 60000);
+  if (mins < 0) return "已結算";
+  const d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), m = mins % 60;
+  return "倒數 " + (d ? `${d} 天 ${h} 小時` : h ? `${h} 小時 ${m} 分` : `${m} 分`);
 }
+setInterval(() => {
+  const el = document.getElementById("strikeCd");
+  if (el && STRIKE_EXPIRY) el.textContent = settleCountdown(STRIKE_EXPIRY);
+}, 30000);
 
 function fmtDelta(d) {
   if (d === undefined || d === null || d === 0) return "";
@@ -1564,45 +1478,14 @@ function renderStrikeSection(rows) {
   const maxCallOi = Math.max(...strikes.map(k => oiMap[k].call), 1);
   const maxPutOi  = Math.max(...strikes.map(k => oiMap[k].put), 1);
 
+  // 最大未平倉／增量最大：兩列小表（Call、Put），不再用大方塊
+  const oiCell = (k, n, plus) => `<span class="oi-v"><b>${k.toLocaleString()}</b><i>${plus && n > 0 ? "+" : ""}${n.toLocaleString()} 口</i></span>`;
+  const noCmp = `<span class="oi-v"><i>暫無法比較</i></span>`;
   const callouts = `
-    <div class="oi-summary">
-      <h3>選擇權最大未平倉</h3>
-      <div class="oi-cards">
-        <div class="oi-card call-card">
-          <div class="oi-card-title">買權 Call</div>
-          <div class="oi-card-row">
-            <div class="oi-col">
-              <div class="oi-label">最大未平倉</div>
-              <div class="oi-pill call">${maxCallStrike.toLocaleString()}</div>
-              <div class="oi-pill-sub">${oiMap[maxCallStrike].call.toLocaleString()} 口</div>
-            </div>
-            <div class="oi-col">
-              <div class="oi-label">增量最大</div>
-              ${diffMap ? `
-              <div class="oi-pill call">${maxCallGainStrike.toLocaleString()}</div>
-              <div class="oi-pill-sub">+${diffMap[maxCallGainStrike].call.toLocaleString()} 口</div>
-              ` : `<div class="oi-pill-sub">暫無法比較</div>`}
-            </div>
-          </div>
-        </div>
-        <div class="oi-card put-card">
-          <div class="oi-card-title">賣權 Put</div>
-          <div class="oi-card-row">
-            <div class="oi-col">
-              <div class="oi-label">最大未平倉</div>
-              <div class="oi-pill put">${maxPutStrike.toLocaleString()}</div>
-              <div class="oi-pill-sub">${oiMap[maxPutStrike].put.toLocaleString()} 口</div>
-            </div>
-            <div class="oi-col">
-              <div class="oi-label">增量最大</div>
-              ${diffMap ? `
-              <div class="oi-pill put">${maxPutGainStrike.toLocaleString()}</div>
-              <div class="oi-pill-sub">+${diffMap[maxPutGainStrike].put.toLocaleString()} 口</div>
-              ` : `<div class="oi-pill-sub">暫無法比較</div>`}
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="oi-mini">
+      <span></span><span class="oi-h">最大未平倉</span><span class="oi-h">增量最大</span>
+      <span class="oi-side call">Call</span>${oiCell(maxCallStrike, oiMap[maxCallStrike].call)}${diffMap ? oiCell(maxCallGainStrike, diffMap[maxCallGainStrike].call, true) : noCmp}
+      <span class="oi-side put">Put</span>${oiCell(maxPutStrike, oiMap[maxPutStrike].put)}${diffMap ? oiCell(maxPutGainStrike, diffMap[maxPutGainStrike].put, true) : noCmp}
     </div>
   `;
 
@@ -1626,12 +1509,8 @@ function renderStrikeSection(rows) {
       </div>`;
   }).join("");
 
-  const { diffDays, expiryDisplay } = daysUntil(expiry, latestDate);
-  const countdownText = diffDays > 0
-    ? `到期日：${expiryDisplay}（倒數 ${diffDays} 天）`
-    : diffDays === 0
-      ? `到期日：${expiryDisplay}（今天到期）`
-      : `到期日：${expiryDisplay}（已過期 ${-diffDays} 天）`;
+  STRIKE_EXPIRY = expiry;
+  const countdownText = `結算 ${fmtExpiry(expiry)} 13:30・<span id="strikeCd">${settleCountdown(expiry)}</span>`;
 
   box.innerHTML = `
     ${cardHead("履約價未平倉分佈", latestDate, `合約 ${expiryCode}・${countdownText}`)}
@@ -3440,7 +3319,7 @@ let tabNavTarget = null, tabScrollEndTimer = null, tabInkRaf = 0;
 function renderFootNote(name) {
   const info = TAB_INFO[name || CUR_TAB]; if (!info) return;
   document.getElementById("srcNote").innerHTML = info.src.map(k => { const [f, n, u] = SRC[k]; const d = lastDate(f);
-    return `<a href="${u}" target="_blank" rel="noopener">${n}</a>`; }).join("、");
+    return `<a href="${u}" target="_blank" rel="noopener">${n}</a>`; }).join("");
   document.getElementById("updateNote").textContent = "更新：" + info.note;
 }
 function placeFooter(name) {
@@ -3576,7 +3455,7 @@ window.addEventListener("hashchange", () => {
       if (typeof j.value !== "number") return;
       try { localStorage.setItem("visitDay", today); } catch (e) {}
       document.getElementById("visitCount").textContent = j.value.toLocaleString();
-      document.getElementById("visitRow").style.display = "inline";
+      document.getElementById("visitRow").style.display = "block";
     }).catch(() => {});
 })();
 </script>
