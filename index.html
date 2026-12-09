@@ -904,6 +904,79 @@
     .top-grid{ grid-template-columns:1fr; gap:14px; }
   }
 
+
+  /* ===== 版面整理：標題列、分頁內切換、頁尾 ===== */
+  .card-head{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:2px 12px; margin-bottom:4px; }
+  .card-head h2{ font-family:'Noto Serif TC', serif; font-weight:700; font-size:17px; margin:0 !important; }
+  .card-date{ margin-left:auto; font-size:12px; color:var(--text-muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .card-head + .sub{ margin-top:0; }
+  .card-head:not(:has(+ .sub)){ margin-bottom:12px; }
+  .card-note{ font-size:11.5px; color:var(--text-muted); margin-top:10px; line-height:1.6; }
+  .warn-text{ color:var(--gold); }
+  #summary .card-head h2{ font-size:15px; }
+  #summary .signal-row{ gap:10px 32px; }
+  .sg-title{ margin-bottom:10px; }
+  .sg-title .card-head h2{ font-size:20px; }
+
+  /* 分頁內切換列：導覽用（白底膠囊），和時段篩選（藍底）區分 */
+  .subnav-wrap{ position:sticky; top:52px; z-index:8; background:var(--bg); padding:6px 0 12px; margin:0 0 4px; }
+  .subnav-wrap:empty{ display:none; }
+  .subnav{ display:inline-flex; gap:2px; padding:3px; background:var(--surface-2); border-radius:10px; max-width:100%; overflow-x:auto; scrollbar-width:none; }
+  .subnav::-webkit-scrollbar{ display:none; }
+  .subnav button{ background:none; border:none; color:var(--text-muted); font-family:inherit; font-size:13.5px; font-weight:600; padding:6px 16px; border-radius:8px; cursor:pointer; white-space:nowrap; min-height:34px; }
+  .subnav button:hover{ color:var(--text); }
+  .subnav button.on{ background:var(--text); color:var(--bg); }
+  #settleBox .subnav-wrap{ margin-top:4px; }
+  .tab-panel[data-view="fi"] [data-sub]:not([data-sub~="fi"]),
+  .tab-panel[data-view="dl"] [data-sub]:not([data-sub~="dl"]),
+  .tab-panel[data-view="strike"] [data-sub]:not([data-sub~="strike"]),
+  .tab-panel[data-view="chip"] [data-sub]:not([data-sub~="chip"]),
+  .tab-panel[data-view="ladder"] [data-sub]:not([data-sub~="ladder"]),
+  .tab-panel[data-view="bt"] [data-sub]:not([data-sub~="bt"]),
+  .tab-panel[data-view="fut"] [data-sub]:not([data-sub~="fut"]),
+  .tab-panel[data-view="etf"] [data-sub]:not([data-sub~="etf"]),
+  .tab-panel[data-view="mg"] [data-sub]:not([data-sub~="mg"]),
+  .tab-panel[data-view="top"] [data-sub]:not([data-sub~="top"]){ display:none !important; }
+  .tab-panel[data-view] .trend-grid{ grid-template-columns:1fr; }
+  .tab-panel[data-view] .trend-grid > .trend-inst{ border:none !important; margin-top:0 !important; padding:0 !important; }
+  .tab-panel[data-view] .settle-grid{ grid-template-columns:1fr; }
+
+  /* 正2 ETF：合計放大，各檔精簡清單 */
+  .etf-sum{ display:grid; grid-template-columns:minmax(130px, auto) minmax(0, 1fr); gap:6px 32px; align-items:center; margin-bottom:8px; }
+  .etf-list{ display:grid; gap:1px; max-width:360px; }
+  .etf-row{ display:grid; grid-template-columns:1fr auto 64px; gap:12px; align-items:baseline; padding:2px 0; }
+  .etf-row.etf-hd{ font-size:10.5px; color:var(--text-muted); }
+  .etf-row.etf-hd span:not(:first-child){ text-align:right; }
+  .etf-name{ display:flex; align-items:center; gap:6px; font-family:'Roboto Mono', monospace; font-size:12.5px; color:var(--text-muted); }
+  .etf-name i{ display:inline-block; width:8px; height:8px; border-radius:50%; }
+  .etf-row b{ font-family:'Roboto Mono', monospace; font-size:14px; font-weight:700; font-variant-numeric:tabular-nums; text-align:right; }
+  .etf-d{ font-family:'Roboto Mono', monospace; font-size:11.5px; color:var(--text-muted); text-align:right; }
+  @media (max-width:700px){
+    .etf-sum{ grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr); gap:6px 16px; }
+    .etf-row{ grid-template-columns:1fr auto 44px; gap:8px; }
+    .etf-name{ font-size:11.5px; }
+    .etf-row b{ font-size:13px; }
+  }
+
+  /* 指標說明：預設收合 */
+  details.sg-help > summary{ cursor:pointer; list-style:none; display:flex; align-items:baseline; gap:10px; font-family:'Noto Serif TC', serif; font-weight:700; font-size:16px; }
+  details.sg-help > summary::-webkit-details-marker{ display:none; }
+  details.sg-help > summary::before{ content:"＋"; font-family:'Noto Sans TC', sans-serif; color:var(--text-muted); font-weight:500; }
+  details.sg-help[open] > summary::before{ content:"－"; }
+  details.sg-help > summary .muted{ font-family:'Noto Sans TC', sans-serif; font-weight:400; font-size:12px; }
+  details.sg-help[open] > summary{ margin-bottom:8px; }
+
+  /* 頁尾：置中、三行 */
+  footer{ text-align:center; font-size:12px; line-height:1.9; color:var(--text-muted); }
+  .foot-src a{ color:var(--text-muted); text-underline-offset:2px; }
+  .foot-meta{ font-variant-numeric:tabular-nums; }
+  .foot-copy{ justify-content:center; margin-top:10px; gap:18px; }
+
+  @media (max-width:1024px){
+    .subnav-wrap{ top:0; margin:0 -2px 2px; padding:8px 2px 10px; }
+    .subnav{ display:flex; width:100%; }
+    .subnav button{ flex:1 1 auto; padding:6px 8px; font-size:13px; }
+  }
   /* ===== UI v2：少線條，用留白與底色分層（html.ui2） =====
      原則：可點的東西有底色（選中＝強調底色＋實心點）；資訊本身不加框、不加分隔線，只靠留白分組。 */
   html.ui2{ --hair:color-mix(in srgb, var(--divider) 55%, transparent); }
@@ -994,8 +1067,8 @@
     html.ui2 #summary, html.ui2 #trend, html.ui2 #strikeSection, html.ui2 .card, html.ui2 .sg-card{
       background:transparent; border:none !important; border-radius:0; padding:10px 0 22px; margin:0;
     }
-    html.ui2 .stat-grid, html.ui2 #summary .signal-row{ background:var(--surface); border-radius:14px; padding:12px 14px; }
-    html.ui2 #summary{ padding-top:6px; }
+    html.ui2 .stat-grid, html.ui2 .etf-sum{ background:var(--surface); border-radius:14px; padding:12px 14px; }
+    html.ui2 #summary{ background:var(--surface) !important; border-radius:14px !important; padding:12px 14px !important; margin:6px 0 4px !important; }
     html.ui2 .stat.clickable{ background:var(--surface-2); }
     html.ui2 .trend-grid > .trend-inst + .trend-inst{ margin-top:24px; padding-top:0; }
   }
@@ -1062,8 +1135,9 @@
   <section class="tab-panel active" id="panel-options">
     <div id="status">資料載入中…</div>
     <div id="summary" style="display:none;"></div>
-    <div id="trend" style="display:none;"></div>
-    <div id="strikeSection" style="display:none;"></div>
+    <div class="subnav-wrap" id="subnav-options"></div>
+    <div id="trend" data-sub="fi dl" style="display:none;"></div>
+    <div id="strikeSection" data-sub="strike" style="display:none;"></div>
   </section>
 
   <section class="tab-panel" id="panel-settle">
@@ -1075,8 +1149,9 @@
   </section>
 
   <section class="tab-panel" id="panel-futures">
-    <div id="futBox"><div class="note">資料載入中…</div></div>
-    <div id="etfFutBox"></div>
+    <div class="subnav-wrap" id="subnav-futures"></div>
+    <div id="futBox" data-sub="fut"><div class="note">資料載入中…</div></div>
+    <div id="etfFutBox" data-sub="etf"></div>
   </section>
 
   <section class="tab-panel" id="panel-spot">
@@ -1088,15 +1163,15 @@
   </section>
 
   <section class="tab-panel" id="panel-margin">
-    <div id="marginBox"><div class="note">資料載入中…</div></div>
-    <div id="marginTopBox"></div>
+    <div class="subnav-wrap" id="subnav-margin"></div>
+    <div id="marginBox" data-sub="mg"><div class="note">資料載入中…</div></div>
+    <div id="marginTopBox" data-sub="top"></div>
   </section>
   </div>
 
   <footer>
-    <div class="foot-row"><span class="foot-k">資料來源</span><span id="srcNote"></span></div>
-    <div class="foot-row"><span class="foot-k">更新時間</span><span id="updateNote"></span><span id="lastChecked" class="foot-chk"></span></div>
-    <div class="foot-row" id="visitRow" style="display:none;"><span class="foot-k">瀏覽人次</span><span id="visitCount" class="foot-num"></span></div>
+    <div class="foot-src">資料來源：<span id="srcNote"></span></div>
+    <div class="foot-meta"><span id="updateNote"></span><span id="lastChecked"></span><span id="visitRow" style="display:none;">・瀏覽 <span id="visitCount"></span> 次</span></div>
     <div class="foot-copy"><span>uptronyx.com © <span id="cpYear">2026</span></span><a href="mailto:hi@uptronyx.com">hi@uptronyx.com</a></div>
   </footer>
 
@@ -1175,16 +1250,66 @@ function signalHtml(who, key) {
   return `<div class="signal"><span class="signal-who">${who}</span>
     <span class="chip ${p.cls}" title="${p.label}">${p.icon}<b>${p.formula}</b></span></div>`;
 }
+// 卡片標題列：標題在左、資料日期固定在右；下一行只放一句說明
+const fmtDay = d => d ? String(d).replace(/-/g, "/") : "";
+function cardHead(title, date, desc) {
+  return `<div class="card-head"><h2>${title}</h2>${date ? `<span class="card-date">資料日期 ${fmtDay(date)}</span>` : ""}</div>${desc ? `<div class="sub">${desc}</div>` : ""}`;
+}
+// 分頁內切換：同一分頁有不同資訊時，一次只顯示一塊（記住上次的選擇）
+const SUBVIEWS = {
+  options: [["fi", "外資部位"], ["dl", "自營商部位"], ["strike", "履約價分佈"]],
+  settle: [["chip", "法人籌碼"], ["ladder", "當週撐壓"], ["bt", "回測"]],
+  futures: [["fut", "外資大台"], ["etf", "正2 ETF"]],
+  margin: [["mg", "融資 vs 大盤"], ["top", "個股排行"]],
+};
+function subView(tab) {
+  let v = null;
+  try { v = localStorage.getItem("sub:" + tab); } catch (e) {}
+  const keys = SUBVIEWS[tab].map(x => x[0]);
+  return keys.includes(v) ? v : keys[0];
+}
+function subNavHtml(tab) {
+  const cur = subView(tab);
+  return `<div class="subnav" role="tablist">${SUBVIEWS[tab].map(([k, l]) =>
+    `<button type="button" role="tab" data-v="${k}" class="${k === cur ? "on" : ""}" aria-selected="${k === cur}" onclick="setSubView('${tab}','${k}')">${l}</button>`).join("")}</div>`;
+}
+function setSubView(tab, k) {
+  try { localStorage.setItem("sub:" + tab, k); } catch (e) {}
+  const panel = document.getElementById("panel-" + tab);
+  if (!panel) return;
+  panel.dataset.view = k;
+  panel.querySelectorAll(".subnav button").forEach(b => {
+    const on = b.dataset.v === k;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on);
+  });
+  // 已經往下捲過時，切換後回到切換列，從新內容的開頭看
+  const wrap = panel.querySelector(".subnav-wrap");
+  if (!wrap) return;
+  if (isMobileLayout()) {
+    const off = wrap.offsetTop;
+    if (panel.scrollTop > off) panel.scrollTop = off;
+  } else {
+    const top = wrap.getBoundingClientRect().top + window.scrollY - 56;
+    if (window.scrollY > top) window.scrollTo(0, top);
+  }
+}
+Object.keys(SUBVIEWS).forEach(tab => {
+  const panel = document.getElementById("panel-" + tab);
+  if (panel) panel.dataset.view = subView(tab);
+  const slot = document.getElementById("subnav-" + tab);
+  if (slot) slot.innerHTML = subNavHtml(tab);
+});
+
 function renderSummary(latestRows, latestDate) {
   const box = document.getElementById("summary");
   const foreignLegs = getLegs(latestRows, "foreign");
   const dealerLegs  = getLegs(latestRows, "dealer");
   if (!foreignLegs || !dealerLegs) { box.style.display = "none"; return; }
-  box.innerHTML = `<div class="signal-row">
-      <div class="signal-title">當日部位型態</div>
+  box.innerHTML = `${cardHead("當日部位型態", latestDate, "")}
+    <div class="signal-row">
       ${signalHtml("外資", classify(foreignLegs).key)}
       ${signalHtml("自營商", classify(dealerLegs).key)}
-      ${latestDate ? `<span class="signal-date">資料日期 ${latestDate}</span>` : ""}
     </div>`;
   box.style.display = "block";
 }
@@ -1323,15 +1448,16 @@ function renderTrend(allRows) {
   const dealerSeries  = buildSeries(allRows, "dealer", dates);
 
   box.innerHTML = `
-    <div class="hedge-head" style="margin-bottom:6px"><h2 style="margin:0">部位變化<span class="h2-unit">資料日期 ${dates[dates.length - 1]}・未平倉金額・億元・${short ? `${dates[0]} 起` : `近 ${dates.length} 日`}</span></h2>${periodSeg("opt")}</div>
+    ${cardHead("部位變化", dates[dates.length - 1], "四種部位的未平倉金額（億元）")}
+    ${periodHead("未平倉金額", "opt", dates)}
     <div class="trend-grid">
-      <div class="trend-inst">
+      <div class="trend-inst" data-sub="fi">
         <h3>外資</h3>
         ${CHART_LEGEND}
         ${lineChartSvg(foreignSeries, dates)}
         ${trendTableHtml(dates, foreignSeries)}
       </div>
-      <div class="trend-inst">
+      <div class="trend-inst" data-sub="dl">
         <h3>自營商</h3>
         ${CHART_LEGEND}
         ${lineChartSvg(dealerSeries, dates)}
@@ -1501,11 +1627,11 @@ function renderStrikeSection(rows) {
       : `到期日：${expiryDisplay}（已過期 ${-diffDays} 天）`;
 
   box.innerHTML = `
-    <h2>履約價未平倉分佈（合約 ${expiryCode}）</h2>
-    <div class="strike-sub">資料日期：${latestDate}　｜　${countdownText}　｜　紅：Call　綠：Put　外框標示當日最大量履約價　｜　數字僅標示≥1,000口</div>
+    ${cardHead("履約價未平倉分佈", latestDate, `合約 ${expiryCode}・${countdownText}`)}
     ${callouts}
     <div class="strike-axis-labels"><span class="call-label">Call 未平倉</span><span></span><span class="put-label">Put 未平倉</span></div>
     <div class="strike-chart">${rowsHtml || '<div style="color:var(--text-muted); font-size:12px; padding:12px 0;">目前沒有履約價未平倉量達 1,000 口以上</div>'}</div>
+    <div class="card-note">紅為 Call、綠為 Put・外框為當日最大量履約價・數字只標示 ≥1,000 口</div>
   `;
   box.style.display = "block";
 }
@@ -1777,10 +1903,12 @@ function renderSettle() {
   const detailSeg = `<div class="seg">${DETAIL_TABS.map(([k, l]) => `<button class="${SETTLE_DETAIL === k ? "on" : ""}" onclick="setSettleDetail('${k}')">${l}</button>`).join("")}</div>`;
 
   const vCls = cur.verdict === "拉高" ? "pos" : cur.verdict === "壓低" ? "neg" : "";
+  // 各來源資料日期不一致時才提示（平常只顯示一個資料日期）
+  const stale = [["各履約價", lastDate("txo_strike_oi.csv")], ["加權指數", lastDate("taiex.csv")]]
+    .filter(([, x]) => x && x !== cur.d.slice(5));
+  const staleNote = stale.length ? `<span class="warn-text">・${stale.map(([n, x]) => `${n}資料停在 ${x}`).join("、")}</span>` : "";
   box.innerHTML = `<div class="card">
-    <h2>結算前夕</h2>
-    <div class="sub">${cur.d}（${WD(cur.d)}）盤後 → ${cur.ed}（${WD(cur.ed)}）結算・主策略：週二看週三、週四看週五</div>
-    <div class="sub" style="margin-top:-6px">資料日期：選擇權法人 <b>${lastDate("txo_oi.csv") || "—"}</b>・各履約價 <b>${lastDate("txo_strike_oi.csv") || "—"}</b>・加權指數 <b>${lastDate("taiex.csv") || "—"}</b></div>
+    ${cardHead("結算前夕", cur.d, `${cur.d.slice(5)}（${WD(cur.d)}）盤後研判 → ${cur.ed.slice(5)}（${WD(cur.ed)}）結算${staleNote}`)}
     ${cur.eve ? "" : `<div class="settle-result">今天是週${cur.wd}，不在主策略的日子，研判僅供觀察（下方「各星期回測」可比較準確度）</div>`}
     ${showLast ? `<div class="settle-result">上次結算 ${lastDone.ed.slice(5)}（${WD(lastDone.ed)}）：研判 <b class="${lastDone.verdict === "拉高" ? "pos" : "neg"}">${lastDone.verdict}</b>・加權指數 <b class="${signCls(lastDone.chg)}">${sg(n0(lastDone.chg))}</b> 點（${n0(tx[lastDone.d])} → ${n0(tx[lastDone.ed])}）・${(lastDone.chg > 0) === (lastDone.verdict === "拉高") ? `<b class="pos">命中 ✓</b>` : `<b class="neg">未中 ✗</b>`}</div>` : ""}
     <div class="stat-grid">
@@ -1795,16 +1923,18 @@ function renderSettle() {
     </div>
   </div>
 
+  <div class="subnav-wrap">${subNavHtml("settle")}</div>
   <div class="settle-grid">
-    <div class="card"><h2>法人四格與散戶推估</h2><div class="sub">兩法人同方向的格子，散戶站對面</div>${quad}
+    <div class="card" data-sub="chip">${cardHead("法人四格與散戶推估", "", "兩法人同方向的格子，散戶站對面")}${quad}
       <div class="chart-title">法人選擇權籌碼</div><div class="sub" style="margin-bottom:6px">前一日變化推論價內／價外買賣（不知道時假設都買）</div>${chipTable}</div>
-    <div class="card"><h2>當週撐壓</h2><div class="sub">未平倉 ≥${SETTLE_MIN_OI.toLocaleString()} 口、現價 ±5% 內・灰字為換算期貨價${basis ? `（期現價差 ${sg(basis)}）` : ""}・底色為防守區間</div>
+    <div class="card" data-sub="ladder">${cardHead("當週撐壓", "", `未平倉 ≥${SETTLE_MIN_OI.toLocaleString()} 口、現價 ±5% 內`)}
       ${ladder}
-      ${up && dn ? `<div class="lad-foot">防守區間 ${w.toLocaleString()} 點 × 130/500 ＝ 力道 ${f} 點</div>` : ""}</div>
+      ${up && dn ? `<div class="lad-foot">防守區間 ${w.toLocaleString()} 點 × 130/500 ＝ 力道 ${f} 點</div>` : ""}
+      <div class="card-note">灰字為換算期貨價${basis ? `（期現價差 ${sg(basis)}）` : ""}・底色為防守區間</div></div>
   </div>
 
-  <div class="card">
-    <h2>回測</h2><div class="sub">主策略（週二、週四）研判 vs 實際（加權指數收盤漲跌）・${done[0] ? done[0].ed : ""} 起 ${done.length} 次結算</div>
+  <div class="card" data-sub="bt">
+    ${cardHead("回測", "", `主策略：週二看週三、週四看週五・研判 vs 加權指數收盤漲跌・${done[0] ? done[0].ed : ""} 起 ${done.length} 次結算`)}
     <div class="stat-grid three">
       <div class="stat main"><div class="stat-label">命中率</div><div class="stat-value">${pc(hit, dir.length)}</div><div class="stat-delta">${hit} / ${dir.length} 次</div></div>
       <div class="stat"><div class="stat-label">一律猜拉高</div><div class="stat-value">${pc(allUp, dir.length)}</div><div class="stat-delta">同一批日子對照</div></div>
@@ -1931,8 +2061,7 @@ function renderFutures(rows) {
   }).join("");
 
   box.innerHTML = `<div class="card">
-    <h2>外資大台未平倉</h2>
-    <div class="sub">資料日期 ${d}・紅淨多 綠淨空・點上方兩格切換每日增減</div>
+    ${cardHead("外資大台未平倉", d, "紅為淨多、綠為淨空")}
     ${stats}
     ${periodHead("外資淨未平倉", "fut", per)}
     <div class="trend-legend">
@@ -1973,9 +2102,15 @@ function renderEtfFut() {
   };
   const dFull = full.includes(d);
   const pFull = p && full.includes(p);
-  const stats = `<div class="stat-grid">
+  // 合計放大，四檔改成精簡清單
+  const etfRow = e => {
+    const c = by[d][e.code], pv = p ? by[p][e.code] : undefined;
+    return `<div class="etf-row"><span class="etf-name"><i style="background:${e.color}"></i>${e.code}</span>
+      <b>${c === undefined ? "—" : c.toLocaleString()}</b><span class="etf-d">${c === undefined ? "未公布" : pv === undefined ? "" : fmtInt(c - pv)}</span></div>`;
+  };
+  const stats = `<div class="etf-sum">
     ${tile("四檔合計（口）", dFull ? total(d) : undefined, pFull ? total(p) : undefined, true)}
-    ${ETF_LIST.map(e => tile(`<span style="color:${e.color}">●</span> ${e.code}`, by[d][e.code], p ? by[p][e.code] : undefined)).join("")}
+    <div class="etf-list"><div class="etf-row etf-hd"><span>各檔</span><span>口數</span><span>較前日</span></div>${ETF_LIST.map(etfRow).join("")}</div>
   </div>`;
 
   const lastFull = inPeriod(full, "etf");
@@ -1996,8 +2131,7 @@ function renderEtfFut() {
   }).join("");
 
   box.innerHTML = `<div class="card">
-    <h2>正2 ETF 大台多單</h2>
-    <div class="sub">資料日期 ${d}・00631L＋00685L＋00675L＋00663L 持有臺股期貨口數（不含股票期貨）</div>
+    ${cardHead("正2 ETF 大台多單", d, "四檔正 2 ETF 持有的臺股期貨口數（不含股票期貨）")}
     ${stats}
     ${perChart}
     ${totalChart}
@@ -2038,8 +2172,7 @@ function renderSpot(rows) {
   const sum20 = last20.reduce((a, r) => a + r.foreign, 0);
 
   box.innerHTML = `<div class="card">
-    <h2>三大法人現貨買賣超</h2>
-    <div class="sub">資料日期 ${t.date}・集中市場・億元・外資含外資自營商</div>
+    ${cardHead("三大法人現貨買賣超", t.date, "集中市場・億元・外資含外資自營商")}
     ${stats}
     ${periodHead("外資（億）", "spot", last20.map(r => r.date))}
     <div class="chart-title chart-title-row" style="margin-top:0"><span></span><span>5 日 <b class="${signCls(sum5)}">${fmtYi2(sum5)}</b>　${last20.length} 日 <b class="${signCls(sum20)}">${fmtYi2(sum20)}</b></span></div>
@@ -2329,8 +2462,7 @@ function renderMargin() {
   }).reverse().join("");
 
   box.innerHTML = `<div class="card">
-    <h2>融資 vs 大盤</h2>
-    <div class="sub">資料日期 ${latest.date}・集中市場・倍數 ≥ 1 代表融資退得比指數多</div>
+    ${cardHead("融資 vs 大盤", latest.date, "集中市場・倍數 ≥ 1 代表融資退得比指數多")}
     ${picker}
     ${stats}
     ${SHOW_SWINGS ? swingPanel(rows) : ""}
@@ -2409,8 +2541,7 @@ function renderMarginTop() {
   }
   const opts = dates.slice().reverse().map(x => `<option value="${x}" ${x === d ? "selected" : ""}>${x}</option>`).join("");
   box.innerHTML = `<div class="card">
-    <h2>個股融資排行</h2>
-    <div class="sub">集中市場・依融資增減金額排序（張數增減 × 收盤價）</div>
+    ${cardHead("個股融資排行", "", "集中市場・依融資增減金額排序（張數增減 × 收盤價）")}
     <div class="anchor-row top-ctrl">
       <label class="fld"><span>日期</span><select onchange="setMtopDate(this.value)">${opts}</select></label>
       <div class="seg">
@@ -2562,8 +2693,7 @@ function renderHedge() {
   const tr = data.slice(-20).reverse().map(r => `<tr><td>${r.date.slice(5)}</td><td>${zhao(r.fv)}</td><td class="hide-m">${pp(r.own)}</td>
     <td class="${signCls(r.fn)}">${(r.fn > 0 ? "+" : "") + yi(r.fn)}</td><td>${pp(r.hedge)}</td></tr>`).join("");
   box.innerHTML = `<div class="card">
-    <h2>外資持股與期貨避險</h2>
-    <div class="sub">資料日期 ${t.date}・避險比例＝大台淨空單現值 ÷ 外資持股市值（集中市場普通股）</div>
+    ${cardHead("外資持股與期貨避險", t.date, "避險比例＝大台淨空單現值 ÷ 外資持股市值（集中市場普通股）")}
     ${stats}
     ${holdChart}
     <div class="table-scroll"><table class="trend-table">
@@ -3017,8 +3147,8 @@ function sgHelpHtml() {
   const mAtm = med("atm"), mIvrv = med("ivrv");
   const since = rows.length ? rows[0].d.slice(0, 7) : "";
   const mdHead = since ? `中位數（${since} 起）` : "中位數";
-  return `<div class="sg-card sg-help">
-  <h3>指標說明</h3>
+  return `<details class="sg-card sg-help"${SG_HELP_OPEN ? " open" : ""} ontoggle="SG_HELP_OPEN=this.open">
+  <summary>指標說明<span class="muted">盤後計算・14 天固定天期</span></summary>
   <h4>1. 指標概要</h4>
   <p>恐慌刻度衡量市場對下跌避險的需求強度；FOMO 刻度衡量市場追逐上漲的程度。兩者皆為 0～100，以當日之前 250 個交易日（約一年）為比較基準。</p>
 
@@ -3101,8 +3231,9 @@ function sgHelpHtml() {
     </tbody>
   </table>
   <p>微笑曲線上，推估的點以空心圓表示，無法計算的點不繪製。</p>
-</div>`;
+</details>`;
 }
+let SG_HELP_OPEN = false;
 
 function renderSentiment() {
   const box = document.getElementById("sentimentBox");
@@ -3114,10 +3245,7 @@ function renderSentiment() {
   const asof = SKEW_DATA.asof || SKEW_DATA.rows[SKEW_DATA.rows.length - 1].d;
 
   box.innerHTML = `
-    <div class="sg-head">
-      <h2>情緒刻度</h2>
-      <span class="sg-sub">${asof}｜盤後．14 天固定天期</span>
-    </div>
+    <div class="sg-title">${cardHead("情緒刻度", asof, "")}</div>
     <div class="sg-card sg-cockpit">
       <div class="sg-head-gauges" id="sgHeadGauges"></div>
       <div class="sg-kpis-wrap" id="sgKpisWrap"></div>
@@ -3305,8 +3433,8 @@ let tabNavTarget = null, tabScrollEndTimer = null, tabInkRaf = 0;
 function renderFootNote(name) {
   const info = TAB_INFO[name || CUR_TAB]; if (!info) return;
   document.getElementById("srcNote").innerHTML = info.src.map(k => { const [f, n, u] = SRC[k]; const d = lastDate(f);
-    return `<a href="${u}" target="_blank" rel="noopener">${n}</a>${d ? `<span class="foot-d">（${d}）</span>` : ""}`; }).join("、");
-  document.getElementById("updateNote").textContent = info.note;
+    return `<a href="${u}" target="_blank" rel="noopener">${n}</a>`; }).join("、");
+  document.getElementById("updateNote").textContent = "更新：" + info.note;
 }
 function placeFooter(name) {
   const foot = document.querySelector("footer");
@@ -3441,7 +3569,7 @@ window.addEventListener("hashchange", () => {
       if (typeof j.value !== "number") return;
       try { localStorage.setItem("visitDay", today); } catch (e) {}
       document.getElementById("visitCount").textContent = j.value.toLocaleString();
-      document.getElementById("visitRow").style.display = "block";
+      document.getElementById("visitRow").style.display = "inline";
     }).catch(() => {});
 })();
 </script>
