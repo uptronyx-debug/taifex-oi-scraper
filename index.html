@@ -873,6 +873,9 @@
   .pl-head{ font-size:11px; color:var(--text-muted); padding-top:0; }
   .pl-head > span:nth-child(1), .pl-head > span:nth-child(2), .pl-head > span:nth-child(4), .pl-head > span:nth-child(5){ text-align:right; }
   .pl-row.base{ grid-template-columns:72px minmax(0,1fr); background:var(--accent-soft); border-radius:8px; border-bottom:none; font-weight:600; }
+  .pl-row.bound{ border-bottom:1px dashed var(--divider); color:var(--text-muted); }
+  .pl-row.bound > b, .pl-row.bound > .pl-src{ color:var(--text-muted); }
+  .pl-row.bound + .pl-row:not(.bound){ border-top:none; }
   @media (max-width:700px){
     .pl-head{ display:none; }
     .pl-row{ grid-template-columns:auto 1fr auto auto; grid-template-areas:"px dist t c" "src src src src"; gap:2px 10px; padding:8px 2px; }
@@ -1883,15 +1886,20 @@ function renderSettle() {
       });
     }
     rows.push({ base: true, px: PL.C });
+    // 上下邊界：隔天最多漲跌停（個股漲跌幅 10% 換算的加權理論上下限）
+    rows.push({ bound: true, up: true, px: PL.C * 1.1, dist: PL.C * 0.1, pct: 10, src: "漲停上限" });
+    rows.push({ bound: true, up: false, px: PL.C * 0.9, dist: -PL.C * 0.1, pct: -10, src: "跌停下限" });
     rows.sort((a, b) => b.px - a.px);
     const pctTxt = v => (v > 0 ? "+" : "") + v.toFixed(1) + "%";
     const mdd = d => d ? d.slice(5).replace("-", "/") : "";
     const body = rows.map(r => r.base
       ? `<div class="pl-row base"><b>${n0(r.px)}</b><span class="pl-src">${mdd(PL.D)} 收盤（基準）</span></div>`
+      : r.bound
+      ? `<div class="pl-row bound"><b>${n0(r.px)}</b><span class="pl-dist ${r.up ? "pos" : "neg"}">${sg(n0(r.dist))}<i>${pctTxt(r.pct)}</i></span><span class="pl-src">${r.src}</span><span class="pl-p"><i>碰到 </i>—</span><span class="pl-p">—</span></div>`
       : `<div class="pl-row"><b>${n0(r.px)}</b><span class="pl-dist ${r.up ? "pos" : "neg"}">${sg(n0(r.dist))}<i>${pctTxt(r.pct)}</i></span><span class="pl-src">${r.src}</span>
         <span class="pl-p"><i>碰到 </i>${Math.round(r.touch)}%</span><span class="pl-p">${r.up ? "站上" : "跌破"} ${Math.round(r.close)}%</span></div>`).join("");
     ladder = `<div class="pl"><div class="pl-row pl-head"><span>價位</span><span>距收盤</span><span>來源</span><span>碰到</span><span>收盤站上／跌破</span></div>${body}</div>`;
-    plNote = `預期波動 ±${n0(PL.em)} 點（14 天價平 IV ${PL.atm}%）。未平倉看 ${PL.oi_exp ? mdd(PL.oi_exp) : "—"} 到期合約（${mdd(PL.oi_date)} 盤後）。機率為 ${PL.tab.since.replace(/-/g, "/")} 起 ${PL.tab.n} 個交易日的實際統計：以當天 IV 換算的一日波動為單位量距離，計算隔天最高、最低碰到，以及收盤站上、跌破的比例。網站版不含夜盤高低。只列收盤 ±5% 內、上下各最多 5 條，相距 0.3% 內併成一條。`;
+    plNote = `預期波動 ±${n0(PL.em)} 點（14 天價平 IV ${PL.atm}%）。未平倉看 ${PL.oi_exp ? mdd(PL.oi_exp) : "—"} 到期合約（${mdd(PL.oi_date)} 盤後）。機率為 ${PL.tab.since.replace(/-/g, "/")} 起 ${PL.tab.n} 個交易日的實際統計：以當天 IV 換算的一日波動為單位量距離，計算隔天最高、最低碰到，以及收盤站上、跌破的比例。網站版不含夜盤高低。最上、最下兩列為隔天最多漲跌停（個股漲跌幅 10% 換算的加權理論上下限）。其餘只列收盤 ±5% 內、上下各最多 5 條，相距 0.3% 內併成一條。`;
   }
 
   // 回測
