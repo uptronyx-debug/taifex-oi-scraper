@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>分享預覽圖（盤後由 share_card.py 截圖，不公開）</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@500;700&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#F3EEE3; --ink:#1C1A17; --muted:#5A5143; --line:#DDD3C1; --up:#C8402E; --dn:#3E7B4F; --gold:#D9A521; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; width:1200px; height:630px; background:var(--bg); color:var(--ink); font-family:'Noto Sans TC', sans-serif; overflow:hidden; }
+  .card{ position:relative; width:1200px; height:630px; padding:48px 64px 40px; display:flex; flex-direction:column; }
+  .top{ display:flex; align-items:center; gap:16px; }
+  .top img{ width:56px; height:56px; }
+  .brand b{ display:block; font-family:'Noto Serif TC', serif; font-size:30px; line-height:1.1; letter-spacing:.04em; }
+  .brand span{ display:block; font-family:'Noto Serif TC', serif; font-size:13px; letter-spacing:.42em; color:var(--muted); margin-top:4px; }
+  .asof{ margin-left:auto; font-family:'Roboto Mono', monospace; font-size:22px; color:var(--muted); }
+  .main{ flex:1; display:grid; grid-template-columns:1.25fr 1fr; gap:0; margin-top:34px; }
+  .left{ padding-right:44px; }
+  .right{ padding-left:44px; border-left:2px solid var(--line); }
+  .lbl{ font-size:28px; font-weight:700; color:var(--muted); display:flex; align-items:center; gap:12px; }
+  .tag{ font-size:17px; font-weight:700; color:var(--muted); border:2px solid var(--line); border-radius:999px; padding:2px 12px; }
+  .verdict{ font-family:'Noto Serif TC', serif; font-weight:700; font-size:132px; line-height:1.1; margin:8px 0 6px; letter-spacing:.06em; }
+  .verdict small{ font-family:'Noto Sans TC', sans-serif; font-size:28px; font-weight:700; color:var(--muted); letter-spacing:0; margin-left:8px; }
+  .up{ color:var(--up); } .dn{ color:var(--dn); }
+  .kv{ display:grid; grid-template-columns:auto 1fr; gap:6px 20px; font-size:25px; align-items:baseline; }
+  .kv span{ color:var(--muted); font-weight:500; }
+  .kv b{ font-family:'Roboto Mono', monospace; font-weight:700; font-size:28px; }
+  .kv em{ font-style:normal; font-size:24px; font-weight:700; color:var(--ink); }
+  .g{ margin-top:20px; }
+  .g:first-of-type{ margin-top:14px; }
+  .g-h{ display:flex; align-items:baseline; gap:14px; }
+  .g-h .n{ font-family:'Roboto Mono', monospace; font-weight:700; font-size:64px; line-height:1; }
+  .g-h .k{ font-size:26px; font-weight:700; }
+  .g-h .z{ margin-left:auto; font-size:24px; font-weight:700; color:var(--muted); }
+  .bar{ position:relative; height:14px; border-radius:7px; background:#E4DBCB; margin-top:12px; overflow:hidden; }
+  .bar i{ position:absolute; left:0; top:0; bottom:0; border-radius:7px; }
+  .bot{ display:flex; align-items:baseline; gap:18px; border-top:2px solid var(--line); padding-top:16px; font-size:23px; color:var(--muted); }
+  .bot b{ font-family:'Roboto Mono', monospace; color:var(--ink); font-weight:700; }
+  .bot .url{ margin-left:auto; font-family:'Roboto Mono', monospace; font-size:22px; color:var(--ink); letter-spacing:.02em; }
+</style>
+</head>
+<body>
+<div class="card" id="card"></div>
+<script>
+(async function () {
+  const x = JSON.parse(decodeURIComponent(location.hash.slice(1) || "{}"));
+  const S = x.settle || {}, G = x.sg || {}, T = x.taiex || {};
+  const n0 = v => v == null ? "—" : Math.round(v).toLocaleString("en-US");
+  const sg = v => v == null ? "" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString("en-US");
+  const WD = d => "日一二三四五六"[new Date(d.replace(/\//g, "-") + "T00:00:00").getDay()];
+  const md = d => d ? d.slice(5).replace(/-/g, "/") : "";
+  const vCls = S.verdict === "拉高" ? "up" : S.verdict === "壓低" ? "dn" : "";
+  const lean = S.verdict === "觀望" && S.lean && S.lean !== "觀望" ? `<small>偏${S.lean}</small>` : "";
+  const bar = (v, c) => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, v || 0))}%;background:${c}"></i></div>`;
+  document.getElementById("card").innerHTML = `
+    <div class="top"><img src="../favicon.svg" alt=""><div class="brand"><b>期權玩家</b><span>OPTIONS PLAYER</span></div>
+      <div class="asof">${(S.d || T.d || "").replace(/-/g, "/")} 盤後</div></div>
+    <div class="main">
+      <div class="left">
+        <div class="lbl">${S.ed ? `${md(S.ed)}（${WD(S.ed)}）結算推估` : "結算推估"}${S.ed && !S.eve ? `<span class="tag">參考</span>` : ""}</div>
+        <div class="verdict ${vCls}">${S.verdict || "—"}${lean}</div>
+        <div class="kv">
+          ${S.tgt ? `<span>推估點位</span><b>${n0(S.tgt)}</b><span>推估區間</span><b>${n0(S.lo)}–${n0(S.hi)}</b>`
+            : `<span>推估點位</span><em>當週合約未達大量區門檻</em>`}
+          <span>法人同向</span><b>${S.agree != null ? S.agree + " / 4" : "—"}</b>
+        </div>
+      </div>
+      <div class="right">
+        <div class="lbl">情緒刻度</div>
+        <div class="g"><div class="g-h"><span class="k">恐慌</span><span class="n dn">${G.score ?? "—"}</span><span class="z">${G.zone || ""}</span></div>${bar(G.score, "var(--dn)")}</div>
+        <div class="g"><div class="g-h"><span class="k">FOMO</span><span class="n up">${G.fomo ?? "—"}</span><span class="z">${G.fzone || ""}</span></div>${bar(G.fomo, "var(--up)")}</div>
+      </div>
+    </div>
+    <div class="bot">加權指數 <b>${n0(T.c)}</b><span class="${T.chg > 0 ? "up" : T.chg < 0 ? "dn" : ""}">${sg(T.chg)}</span>
+      ${S.dirN ? `<span>回測命中 ${Math.round(S.hit / S.dirN * 100)}%（${S.hit}／${S.dirN} 次）</span>` : ""}
+      <span class="url">options.uptronyx.com</span></div>`;
+  try { await document.fonts.ready; } catch (e) {}
+  const img = document.querySelector(".top img");
+  if (img && !img.complete) await new Promise(r => { img.onload = img.onerror = r; });
+  window.CARD_READY = true;
+})();
+</script>
+</body>
+</html>

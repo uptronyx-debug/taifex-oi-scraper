@@ -1,0 +1,52 @@
+name: 每日分享預覽圖
+
+# 盤後資料抓完（每日抓取結束）後檢查：選擇權、各履約價、加權指數、情緒刻度、價位梯都是同一天才產生
+# 產出 s/YYYYMMDD.jpg（預覽圖）與 s/YYYYMMDD.html（分享頁）；當天已有就幾秒內結束
+on:
+  workflow_run:
+    workflows: ["每日抓取 TAIFEX 臺指選擇權資料"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "重新產生當天的圖（1＝是）"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: share-card
+  cancel-in-progress: false
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 資料齊了嗎
+        id: chk
+        run: python share_card.py --check ${{ github.event.inputs.force == '1' && '--force' || '' }} >> "$GITHUB_OUTPUT"
+      - name: 安裝無頭瀏覽器
+        if: steps.chk.outputs.need == '1'
+        run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: 產生預覽圖與分享頁
+        if: steps.chk.outputs.need == '1'
+        run: python share_card.py ${{ github.event.inputs.force == '1' && '--force' || '' }}
+      - name: 提交
+        if: steps.chk.outputs.need == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add s
+          git diff --staged --quiet && echo "沒有變更" || git commit -m "auto: 分享預覽圖 $(ls s/*.jpg | tail -1 | xargs basename)"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep 5; done
