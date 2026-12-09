@@ -39,6 +39,8 @@ JOB_SCRAPERS = {
         ("個股融資排行", ["scraper_margin_top.py"]),
         ("外資持股市值", ["scraper_foreign_hold.py"]),
         ("正2 ETF 期貨", ["scraper_etf_fut.py"]),
+        ("履約價小檔", ["strike_lite.py"]),     # 盤後輪詢若用舊程式或晚到，晚上補算
+        ("價位梯", ["price_ladder.py"]),
     ],
 }
 JOB_WINDOW = {"daily": ("14:00", "15:40"), "margin": ("21:00", "23:30")}
