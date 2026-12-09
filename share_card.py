@@ -164,8 +164,15 @@ def main():
         # 不要讓產圖的瀏覽器算進瀏覽人次與流量統計
         ctx.route(re.compile(r"api\.uptronyx\.com|abacus\.jasoncameron\.dev"), lambda r: r.abort())
         pg = ctx.new_page()
-        pg.goto(f"{base}/index.html#settle")
-        pg.wait_for_function("window.SHARE_SETTLE && typeof SKEW_DATA !== 'undefined' && SKEW_DATA && PL_DATA", timeout=90000)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        # 首頁改版預覽期間，分享用的計算只在 preview.html
+        page = "index.html" if "function shareData" in open(os.path.join(ROOT, "index.html"), encoding="utf-8").read() else "preview.html"
+        pg.goto(f"{base}/{page}#settle")
+        try:
+            pg.wait_for_function("window.SHARE_SETTLE && typeof SKEW_DATA !== 'undefined' && SKEW_DATA && PL_DATA", timeout=90000)
+        except Exception:
+            sys.exit("網頁沒有算出分享資料：" + "；".join(errs[:5]))
         time.sleep(1)
         x = pg.evaluate("shareData()")
         title = pg.evaluate("shareTitle(shareData())")
