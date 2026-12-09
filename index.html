@@ -662,7 +662,8 @@
   .sg-mk-sq{ display:inline-block; width:6.5px; height:6.5px; border-radius:1.5px; vertical-align:-0.5px; margin-right:2px; }
   .sg-mk-sq.hot{ background:var(--long); }
   .sg-mk-sq.put{ background:var(--short); margin-right:3px; }
-  .sg-sync-charts{ touch-action:pan-x pan-y; cursor:crosshair; }
+  .sg-sync-charts{ touch-action:pan-x pan-y; cursor:crosshair; position:relative; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .sg-scrub-tag{ display:none; position:absolute; top:-2px; left:0; z-index:5; pointer-events:none; white-space:nowrap; background:var(--text); color:var(--bg); font-size:11px; font-family:'Roboto Mono', 'Noto Sans TC', monospace; padding:3px 8px; border-radius:8px; }
   .sg-legend{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:11px; color:var(--text-muted); margin-top:4px; align-items:center; }
   .sg-legend .legend-item{ display:inline-flex; align-items:center; gap:5px; }
   .sg-est[hidden]{ display:none !important; }
@@ -844,6 +845,8 @@
   .oi-v b{ font-family:'Roboto Mono', monospace; font-size:14px; font-weight:700; margin-right:6px; }
   .oi-v i{ font-style:normal; font-size:11px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
   @media (max-width:420px){ .oi-mini{ gap:4px 16px; } }
+  .spot-sum{ font-size:12px; color:var(--text-muted); white-space:nowrap; }
+  .spot-sum b{ font-family:'Roboto Mono', monospace; }
   /* 避險比例：主數字＋算式 */
   .hedge-eq{ margin:4px 0 14px; }
   .hedge-eq-main{ display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 10px; }
@@ -1657,6 +1660,38 @@ function barChartSvg(values, labels, fmt) {
   return tipWrap(`<svg viewBox="0 0 ${width} ${height}" style="width:100%; height:auto; display:block;">${grid}${bars}${xl}</svg>`, width, height, pts);
 }
 
+// 每日長條（左軸，0 軸置中）＋期間累計線（右軸），兩軸格數相同、格線對齊
+function barCumSvg(values, cum, labels, fmt) {
+  const width = chartW(), height = chartW() < 500 ? 170 : 210, padL = 46, padT = 8, padB = 18;
+  const ma = Math.max(...values.map(v => Math.abs(v)), 1e-9);
+  // 左軸：以 0 為中心上下對稱的整齊刻度
+  const st0 = niceTicks(-ma, ma, 4).step, maxAbs = Math.ceil(ma / st0 - 1e-9) * st0, fa = axisNum(st0);
+  const lt = []; for (let v = -maxAbs; v <= maxAbs + st0 / 1e6; v += st0) lt.push(Math.abs(v) < st0 / 1e6 ? 0 : +v.toFixed(10));
+  const nInt = lt.length - 1;
+  const TB = niceTicksN(Math.min(...cum, 0), Math.max(...cum, 0), nInt), fb = axisNum(TB.step);
+  const padR = Math.max(46, Math.max(...TB.ticks.map(v => String(fb(v)).length)) * 6.2 + 8);
+  const plotW = width - padL - padR, plotH = height - padT - padB;
+  const y0 = padT + plotH / 2, scale = (plotH / 2) / maxAbs, bw = plotW / values.length;
+  const yb = v => padT + (TB.hi - v) / (TB.hi - TB.lo) * plotH;
+  const cx = i => padL + i * bw + bw / 2;
+  const bars = values.map((v, i) => {
+    const h = Math.abs(v) * scale, x = padL + i * bw + bw * 0.15;
+    return `<rect x="${x.toFixed(1)}" y="${(v >= 0 ? y0 - h : y0).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${Math.max(h, 0.5).toFixed(1)}" fill="${v >= 0 ? "var(--long)" : "var(--short)"}"/>`;
+  }).join("");
+  const grid = lt.map((v, i) => { const yy = (y0 - v * scale).toFixed(1);
+    return `<line x1="${padL}" y1="${yy}" x2="${width - padR}" y2="${yy}" stroke="${v === 0 ? "var(--text-muted)" : "var(--divider)"}" stroke-width="1"/>
+      <text x="${padL - 5}" y="${+yy + 3}" font-size="10" fill="var(--text-muted)" text-anchor="end">${fa(v)}</text>
+      <text x="${width - padR + 5}" y="${+yy + 3}" font-size="10" fill="var(--text)" text-anchor="start">${TB.ticks[i] !== undefined ? fb(TB.ticks[i]) : ""}</text>`; }).join("");
+  const line = `<path d="${cum.map((v, i) => (i ? "L" : "M") + cx(i).toFixed(1) + "," + yb(v).toFixed(1)).join(" ")}" fill="none" stroke="var(--text)" stroke-width="1.8"/>`;
+  const step = Math.ceil(values.length / Math.max(3, Math.floor(width / 75)));
+  const xl = labels.map((l, i) => (i === labels.length - 1 || (i % step === 0 && labels.length - 1 - i >= step * 0.75))
+    ? `<text x="${cx(i).toFixed(1)}" y="${height - 4}" font-size="10" fill="var(--text-muted)" text-anchor="middle">${xLab(l, labels)}</text>` : "").join("");
+  const pts = values.map((v, i) => ({ x: +cx(i).toFixed(1),
+    html: `<div class="td">${labels[i]}</div>` + tipRow("買賣超", fmt(v)) + tipRow("期間累計", fmt(cum[i]), "var(--text)"),
+    marks: [{ y: +yb(cum[i]).toFixed(1), color: "var(--text)" }] }));
+  return tipWrap(`<svg viewBox="0 0 ${width} ${height}" style="width:100%; height:auto; display:block;">${grid}${bars}${line}${xl}</svg>`, width, height, pts);
+}
+
 // 淨部位折線（可為負值），含 0 軸
 function netLineSvg(values, labels, fmt, fixedColor, fmtAxis) {
   fmt = fmt || (v => Math.round(v).toLocaleString());
@@ -1960,10 +1995,15 @@ function renderFutures(rows) {
   const per = inPeriod(dates, "fut");
   const changes = per.map(x => { const i = dates.indexOf(x); return i > 0 ? series(x) - series(dates[i - 1]) : 0; });
   const tai = taiexMap();
-  const overlay = dualLineSvg(per.map(x => vol(x, "foreign")), per.map(x => val(x, "foreign")), per,
-    v => fmtInt(v), v => fmtYi2(v), "var(--margin)", "var(--gold)", "口", "億",
-    i => tipRow("加權指數", tai[per[i]] ? tai[per[i]].toLocaleString(undefined, { maximumFractionDigits: 2 }) : "—", "var(--text-muted)"),
+  const isVol = FUT_MODE === "vol", lineColor = isVol ? "var(--margin)" : "var(--gold)";
+  let lastIdx = null;
+  const firstIdx = (per.map(x => tai[x]).find(v => v) || 0);
+  const idxArr = per.map(x => (lastIdx = tai[x] || lastIdx || firstIdx));
+  const overlay = dualLineSvg(per.map(series), idxArr, per,
+    isVol ? (v => fmtInt(v) + " 口") : (v => fmtYi2(v) + " 億"), v => Math.round(v).toLocaleString(), lineColor, "var(--text-muted)", "外資淨未平倉", "加權指數",
+    i => isVol ? tipRow("淨金額", fmtYi2(val(per[i], "foreign")) + " 億") : tipRow("淨口數", fmtInt(vol(per[i], "foreign")) + " 口"),
     v => Math.round(v).toLocaleString(), v => Math.round(v).toLocaleString());
+  const unitSeg = `<div class="seg"><button class="${isVol ? "on" : ""}" onclick="setFutMode('vol')">口</button><button class="${isVol ? "" : "on"}" onclick="setFutMode('val')">億</button></div>`;
 
   const last10 = dates.slice(-20).reverse();
   const tableRows = last10.map(x => {
@@ -1979,13 +2019,15 @@ function renderFutures(rows) {
     ${cardHead("外資大台未平倉", d, "紅為淨多、綠為淨空")}
     ${stats}
     ${periodHead("外資淨未平倉", "fut", per)}
-    <div class="trend-legend">
-      <span class="legend-item"><span class="swatch" style="border-color:var(--margin)"></span>口（左軸）</span>
-      <span class="legend-item"><span class="swatch" style="border-color:var(--gold)"></span>億（右軸）</span>
+    <div class="hedge-head" style="margin:0 0 6px">
+      <div class="trend-legend" style="margin:0">
+        <span class="legend-item"><span class="swatch" style="border-color:${lineColor}"></span>外資淨未平倉（${unit}，左軸）</span>
+        <span class="legend-item"><span class="swatch" style="border-color:var(--text-muted)"></span>加權指數（右軸）</span>
+      </div>
+      ${unitSeg}
     </div>
     ${overlay}
-    <div class="hedge-head" style="margin:16px 0 4px"><div class="chart-title" style="margin:0">每日增減（${unit}）</div>
-      <div class="seg"><button class="${FUT_MODE === "vol" ? "on" : ""}" onclick="setFutMode('vol')">口</button><button class="${FUT_MODE === "val" ? "on" : ""}" onclick="setFutMode('val')">億</button></div></div>
+    <div class="chart-title">每日增減（${unit}）</div>
     ${barChartSvg(changes, per, FUT_MODE === "vol" ? (v => fmtInt(v) + " 口") : (v => fmtYi2(v) + " 億"))}
     <div class="table-scroll"><table class="trend-table">
       <thead><tr><th>日期</th><th>外資淨OI(口)</th><th>增減(口)</th><th class="hide-m">淨金額(億)</th><th>近月(口)</th><th>次月(口)</th></tr></thead>
@@ -2058,6 +2100,9 @@ function renderEtfFut() {
 }
 
 // ================= 現貨 =================
+let SPOT_INV = "foreign";
+try { SPOT_INV = localStorage.getItem("spotInv") || "foreign"; } catch (e) {}
+function setSpotInv(v) { SPOT_INV = v; try { localStorage.setItem("spotInv", v); } catch (e) {} if (SPOT_ROWS) renderSpot(SPOT_ROWS); }
 function renderSpot(rows) {
   const box = document.getElementById("spotBox");
   if (!rows.length) { box.innerHTML = `<div class="note">尚無現貨資料</div>`; return; }
@@ -2082,21 +2127,28 @@ function renderSpot(rows) {
 
   const last20 = inPeriod(data, "spot", r => r.date);
   const last10 = data.slice(-20).reverse();
+  const k = SPOT_INV, names = { foreign: "外資", trust: "投信", dealer: "自營商", total: "合計" };
+  const daily = last20.map(r => r[k]);
+  let run = 0; const cum = daily.map(v => (run += v));
   const td = v => `<td class="${signCls(v)}">${fmtYi2(v)}</td>`;
   const tableRows = last10.map(r => `<tr><td>${r.date.slice(5)}</td>${td(r.foreign)}${td(r.trust)}${td(r.dealer)}${td(r.total)}</tr>`).join("");
-  const sum5 = data.slice(-5).reduce((a, r) => a + r.foreign, 0);
-  const sum20 = last20.reduce((a, r) => a + r.foreign, 0);
+  const sum5 = data.slice(-5).reduce((a, r) => a + r[k], 0);
+  const sum20 = cum.length ? cum[cum.length - 1] : 0;
 
   box.innerHTML = `<div class="card">
     ${cardHead("三大法人現貨買賣超", t.date, "集中市場，單位億元；外資含外資自營商")}
     ${stats}
-    ${periodHead("外資（億）", "spot", last20.map(r => r.date))}
-    <div class="chart-title chart-title-row" style="margin-top:0"><span></span><span>5 日 <b class="${signCls(sum5)}">${fmtYi2(sum5)}</b>　${last20.length} 日 <b class="${signCls(sum20)}">${fmtYi2(sum20)}</b></span></div>
-    ${barChartSvg(last20.map(r => r.foreign), last20.map(r => r.date), v => fmtYi2(v) + " 億")}
-    <div class="chart-title">投信（億）</div>
-    ${barChartSvg(last20.map(r => r.trust), last20.map(r => r.date), v => fmtYi2(v) + " 億")}
-    <div class="chart-title">自營商（億）</div>
-    ${barChartSvg(last20.map(r => r.dealer), last20.map(r => r.date), v => fmtYi2(v) + " 億")}
+    ${periodHead(`${names[k]}買賣超（億）`, "spot", last20.map(r => r.date))}
+    <div class="hedge-head" style="margin:0 0 6px">
+      <div class="seg">${Object.entries(names).map(([v, l]) => `<button class="${k === v ? "on" : ""}" onclick="setSpotInv('${v}')">${l}</button>`).join("")}</div>
+      <span class="spot-sum">近 5 日 <b class="${signCls(sum5)}">${fmtYi2(sum5)}</b>　期間累計 <b class="${signCls(sum20)}">${fmtYi2(sum20)}</b></span>
+    </div>
+    <div class="trend-legend">
+      <span class="legend-item"><span class="sq" style="background:var(--long)"></span>買超</span>
+      <span class="legend-item"><span class="sq" style="background:var(--short)"></span>賣超</span>
+      <span class="legend-item"><span class="swatch" style="border-color:var(--text)"></span>期間累計（右軸）</span>
+    </div>
+    ${barCumSvg(daily, cum, last20.map(r => r.date), v => fmtYi2(v) + " 億")}
     <table class="trend-table">
       <thead><tr><th>日期</th><th>外資</th><th>投信</th><th>自營商</th><th>合計</th></tr></thead>
       <tbody>${tableRows}</tbody>
@@ -3001,6 +3053,49 @@ function renderSgCharts() {
     }
   };
   wrap.onpointercancel = () => { sgTap = null; };
+  // 手機：長按約 0.35 秒後左右拖曳選日期（放開後停在該日）；沒有長按就照常捲動、左右換分頁
+  wrap._idxOfX = idxOfX;
+  if (!wrap._lpBound) {
+    wrap._lpBound = true;
+    let lp = null;
+    const tagEl = () => wrap.querySelector(".sg-scrub-tag") || wrap.appendChild(Object.assign(document.createElement("div"), { className: "sg-scrub-tag" }));
+    const scrubTo = clientX => {
+      const i = wrap._idxOfX(clientX), r = wrap._meta.view[i];
+      sgSelectIndex(i);
+      const el = tagEl();
+      el.textContent = `${sgFmtDate(r.d)}　加權 ${r.c != null ? Math.round(r.c).toLocaleString() : "—"}　恐慌 ${r.score ?? "—"}　FOMO ${r.fomo ?? "—"}`;
+      el.style.display = "block";
+      const rect = wrap.getBoundingClientRect(), px = clientX - rect.left;
+      el.style.left = Math.max(0, Math.min(rect.width - el.offsetWidth, px - el.offsetWidth / 2)) + "px";
+    };
+    const end = () => {
+      if (lp) clearTimeout(lp.t);
+      if (lp && lp.on) { wrap.classList.remove("scrubbing"); const el = wrap.querySelector(".sg-scrub-tag"); if (el) el.style.display = "none"; }
+      lp = null;
+    };
+    wrap.addEventListener("touchstart", e => {
+      end();
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      lp = { x: t.clientX, y: t.clientY, on: false };
+      lp.t = setTimeout(() => {
+        if (!lp) return;
+        lp.on = true; SG_LOCKED = true;
+        wrap.classList.add("scrubbing");
+        if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
+        scrubTo(lp.x);
+      }, 350);
+    }, { passive: true });
+    wrap.addEventListener("touchmove", e => {
+      if (!lp) return;
+      const t = e.touches[0];
+      if (lp.on) { if (e.cancelable) e.preventDefault(); scrubTo(t.clientX); return; }
+      if (Math.hypot(t.clientX - lp.x, t.clientY - lp.y) > 8) end();
+    }, { passive: false });
+    wrap.addEventListener("touchend", e => { if (lp && lp.on && e.cancelable) e.preventDefault(); end(); }, { passive: false });
+    wrap.addEventListener("touchcancel", end);
+    wrap.addEventListener("contextmenu", e => { if (lp || wrap.classList.contains("scrubbing")) e.preventDefault(); });
+  }
   wrap.onpointerleave = e => {
     if (e.pointerType !== "mouse" || SG_LOCKED) return;
     sgSelectIndex(n - 1);
@@ -3177,35 +3272,45 @@ async function dataVersion(names) {
   return res.map((x, i) => x.status === "fulfilled" ? x.value.length + ":" + x.value.slice(-40) : names[i] + ":x").join("|");
 }
 const DATA_FILES = ["txo_oi.csv", "txo_strike_oi.csv", "fut_oi.csv", "tx_month_oi.csv", "spot_net.csv", "margin.csv", "margin_top.csv", "foreign_hold.csv", "etf_fut.csv", "taiex.csv", "txo_skew.json"];
-async function loadAll(ref) {
+// 各分頁需要的資料檔（開頁時先下載這些，畫出目前分頁後再下載其餘）
+const TAB_FILES = {
+  options: ["txo_oi.csv", "txo_strike_oi.csv"],
+  settle: ["txo_oi.csv", "txo_strike_oi.csv", "tx_month_oi.csv", "taiex.csv"],
+  sentiment: ["txo_skew.json", "taiex.csv"],
+  futures: ["fut_oi.csv", "tx_month_oi.csv", "taiex.csv", "etf_fut.csv"],
+  spot: ["spot_net.csv"],
+  hedge: ["foreign_hold.csv", "fut_oi.csv", "taiex.csv"],
+  margin: ["margin.csv", "margin_top.csv", "taiex.csv"],
+};
+async function loadAll(ref, partial) {
   const names = DATA_FILES.slice(0, 10);
   const [opt, strike, fut, txm, spot, mg, mtop, hold, etf, tai] = await Promise.allSettled(names.map(n => getCsv(n, ref)));
   if (opt.status === "fulfilled" && opt.value.length) { render(opt.value); renderTrend(opt.value); }
-  else if (!CUR_REF) {
+  else if (!CUR_REF && !partial) {
     const st = document.getElementById("status");
     st.textContent = "資料載入失敗：" + (opt.reason ? opt.reason.message : "CSV 是空的");
     st.classList.add("error");
   }
   if (strike.status === "fulfilled") { renderStrikeSection(strike.value); STRIKE_ROWS = strike.value; }
   if (opt.status === "fulfilled") OPT_ROWS = opt.value;
-  TXM_ROWS = txm.status === "fulfilled" ? txm.value : (TXM_ROWS || []);
+  TXM_ROWS = txm.status === "fulfilled" ? txm.value : (partial ? TXM_ROWS : (TXM_ROWS || []));
   if (tai.status === "fulfilled") TAIEX_ROWS = tai.value;
   if (mg.status === "fulfilled") MARGIN_ROWS = mg.value;
   if (fut.status === "fulfilled") { FUT_ROWS = fut.value; renderFutures(FUT_ROWS); }
-  else if (!FUT_ROWS) document.getElementById("futBox").innerHTML = `<div class="note">資料載入失敗（fut_oi.csv）</div>`;
+  else if (!FUT_ROWS && !partial) document.getElementById("futBox").innerHTML = `<div class="note">資料載入失敗（fut_oi.csv）</div>`;
   if (spot.status === "fulfilled") { SPOT_ROWS = spot.value; renderSpot(SPOT_ROWS); }
-  else if (!SPOT_ROWS) document.getElementById("spotBox").innerHTML = `<div class="note">資料載入失敗（spot_net.csv）</div>`;
+  else if (!SPOT_ROWS && !partial) document.getElementById("spotBox").innerHTML = `<div class="note">資料載入失敗（spot_net.csv）</div>`;
   if (mg.status === "fulfilled") { MARGIN_ROWS = mg.value; renderMargin(); }
-  else if (!MARGIN_ROWS) document.getElementById("marginBox").innerHTML = `<div class="note">尚無融資資料</div>`;
+  else if (!MARGIN_ROWS && !partial) document.getElementById("marginBox").innerHTML = `<div class="note">尚無融資資料</div>`;
   if (mtop.status === "fulfilled") { MTOP_ROWS = mtop.value; renderMarginTop(); }
   if (hold.status === "fulfilled") HOLD_ROWS = hold.value;
-  renderHedge();
+  if (!partial || (HOLD_ROWS && FUT_ROWS)) renderHedge();
   if (etf.status === "fulfilled") { ETF_ROWS = etf.value; renderEtfFut(); }
   try {
     if (CSV_TEXT["txo_skew.json"]) {
       SKEW_DATA = JSON.parse(CSV_TEXT["txo_skew.json"]);
       renderSentiment();
-    } else if (!SKEW_DATA) {
+    } else if (!SKEW_DATA && !partial) {
       document.getElementById("sentimentBox").innerHTML = `<div class="note">資料載入失敗（txo_skew.json）</div>`;
     }
   } catch (e) {
@@ -3214,7 +3319,16 @@ async function loadAll(ref) {
   }
   try { renderSettle(); } catch (e) { console.error(e); }
   try { renderFootNote(); } catch (e) {}
-  CUR_REF = ref;
+  if (!partial) CUR_REF = ref;
+}
+// 開頁：先下載目前分頁的資料並畫出來，其餘檔案接著在背景下載
+async function firstLoad() {
+  let t = location.hash.slice(1);
+  if (!t) { try { t = localStorage.getItem("tab") || ""; } catch (e) {} }
+  const first = TAB_FILES[t] || TAB_FILES.options;
+  await Promise.allSettled(first.map(fetchText));
+  try { await loadAll(null, true); } catch (e) { console.error(e); }
+  await checkUpdate(true);
 }
 function inAfterHoursWindow() {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Taipei", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false })
@@ -3231,7 +3345,7 @@ async function checkUpdate(force) {
   const t = new Date().toLocaleTimeString("zh-Hant-TW", { hour12: false, timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit" });
   if (el) el.textContent = "，" + (inAfterHoursWindow() ? "自動更新中，" : "") + "檢查於 " + t;
 }
-checkUpdate(true);
+firstLoad();
 setInterval(() => { if (document.visibilityState === "visible" && inAfterHoursWindow()) checkUpdate(false); }, 90000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkUpdate(false); });
 
