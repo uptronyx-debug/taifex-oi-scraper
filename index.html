@@ -339,6 +339,7 @@
   .tab:hover{ color:var(--text); }
   .tab.active{ color:var(--text); border-bottom-color:var(--accent); }
   .tab-ink{ display:none; }
+  .tab-ic{ display:none; }
   .tab-pager{ display:block; }
   .tab-panel{ display:none; }
   .tab-panel.active{ display:block; }
@@ -531,7 +532,7 @@
   .seg{ display:inline-flex; border:1px solid var(--divider-strong); border-radius:8px; padding:2px; gap:2px; }
   .seg button{ background:none; border:none; color:var(--text-muted); padding:4px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-family:inherit; }
   .seg button.on{ background:var(--accent); color:var(--on-accent); font-weight:600; }
-  .chartbox{ position:relative; touch-action:pan-x pan-y; cursor:crosshair; }
+  .chartbox{ position:relative; touch-action:pan-x pan-y; cursor:crosshair; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .chartbox .tip{ display:none; position:absolute; top:-4px; z-index:5; pointer-events:none; white-space:nowrap;
     background:color-mix(in srgb, var(--surface-2) 72%, transparent); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
     border:1px solid var(--accent-border); border-radius:6px; padding:5px 8px;
@@ -1080,6 +1081,47 @@
     html.ui2 .stat.clickable::after{ top:11px; right:11px; }
     html.ui2 .trend-table th, html.ui2 .trend-table td{ padding:7px 4px; }
   }
+  /* ===== 手機／平板：分頁列移到底部，圖示＋文字，像 APP 的底部導覽 ===== */
+  @media (max-width:1024px){
+    .tabs{ order:3; margin:0 -24px; padding:6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); justify-content:space-around;
+      border-bottom:none; border-top:1px solid var(--divider); background:var(--bg); }
+    html.ui2 .tabs{ border-top-color:var(--hair); }
+    .tab-pager{ order:2; }
+    .tab{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+      padding:4px 0 2px; min-height:52px; font-size:11px; font-weight:600; letter-spacing:0; position:relative; z-index:1; }
+    .tab.active{ color:var(--text); }
+    .tab-ic{ display:block; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .tab-ink{ top:6px; bottom:auto; height:30px; background:transparent; border-radius:0; }
+    .tab-ink::before{ content:""; position:absolute; left:50%; top:0; width:56px; height:30px; margin-left:-28px; border-radius:15px; background:var(--accent-soft); }
+    .tab-panel{ padding-bottom:20px; }
+  }
+  @media (max-width:700px){
+    .tabs{ margin:0 -14px; padding:6px 2px calc(6px + env(safe-area-inset-bottom, 0px)); }
+    .tab{ flex:1 1 0; font-size:11px; padding:4px 0 2px; min-height:52px; }
+  }
+  /* 頁尾（資料來源、更新、瀏覽、版權）一律置底：內容不滿一頁時貼在最下方，不會飄在中間 */
+  @media (min-width:1025px){
+    .wrap{ min-height:100vh; display:flex; flex-direction:column; padding-bottom:28px; }
+    .wrap > *{ flex-shrink:0; }
+    .wrap > footer{ margin-top:auto; }
+    .wrap > .tab-pager{ margin-bottom:40px; }
+  }
+  @media (max-width:1024px){
+    .tab-panel{ display:flex !important; flex-direction:column; }
+    .tab-panel > *{ flex-shrink:0; }
+    .tab-panel > footer{ margin-top:auto; padding-top:34px; }
+  }
+  /* 玩波動（手機）：刻度 → 走勢圖 → 六個指標 → 微笑曲線，長按走勢圖時上下的數字都看得到 */
+  @media (max-width:860px){
+    .sg-main, html.ui2 .sg-main{ display:contents; }
+    .sg-charts-col{ order:2; margin-top:6px; }
+    .sg-kpis-wrap, html.ui2 .sg-kpis-wrap{ order:3; margin-top:6px; padding-top:6px; }
+    .sg-smile-col, html.ui2 .sg-smile-col{ order:4; margin-top:12px; }
+    /* 恐慌／FOMO 開關縮成圖例：點一下隱藏或顯示該線 */
+    html.ui2 .sg-chip-btn, .sg-chip-btn, .sg-chip-btn.on.fear, .sg-chip-btn.on.fomo{ background:transparent !important; border-color:transparent !important;
+      padding:2px 4px; min-height:28px; font-size:12px; font-weight:600; color:var(--text); }
+    .sg-chip-btn:not(.on){ color:var(--text-muted); opacity:.5; text-decoration:line-through; }
+  }
 </style>
 <script>
 (() => {
@@ -1137,11 +1179,11 @@ const stickTop = () => parseFloat(getComputedStyle(document.documentElement).get
   </header>
 
   <nav class="tabs">
-    <button class="tab active" data-tab="settle">玩結算</button>
-    <button class="tab" data-tab="sentiment">玩波動</button>
-    <button class="tab" data-tab="options">選擇權</button>
-    <button class="tab" data-tab="futures">法人期現</button>
-    <button class="tab" data-tab="margin">融資</button>
+    <button class="tab active" data-tab="settle"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span>玩結算</span></button>
+    <button class="tab" data-tab="sentiment"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12c1.6-4.2 3.2-4.2 4.8 0s3.2 4.2 4.7 0 3.2-4.2 4.8 0 3.1 4.2 4.7 0"/></svg><span>玩波動</span></button>
+    <button class="tab" data-tab="options"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/><path d="M12 7H6M12 11H3.5M12 15H7.5"/><path d="M12 9h5M12 13h7.5M12 17h3.5"/></svg><span>選擇權</span></button>
+    <button class="tab" data-tab="futures"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5 12 4.5l8.5 5"/><path d="M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5"/><path d="M3.5 20h17"/></svg><span>法人期現</span></button>
+    <button class="tab" data-tab="margin"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="6.5" ry="2.5"/><path d="M5.5 6.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5"/><path d="M5.5 11.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5"/></svg><span>融資</span></button>
     <span class="tab-ink" id="tabInk" aria-hidden="true"></span>
   </nav>
 
@@ -1365,6 +1407,44 @@ document.addEventListener("pointerup", e => {
   if (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10 && document.contains(tap.b)) tipShow(tap.b, e.clientX);
 });
 document.addEventListener("pointercancel", e => { if (chartTap && e.pointerId === chartTap.id) chartTap = null; });
+// 手機：長按約 0.35 秒後左右拖曳查價（放開後停在該點）；沒有長按就照常上下捲動、左右換分頁
+function bindLongPress(el, onMove, onEnd) {
+  let lp = null;
+  const end = () => {
+    if (lp) clearTimeout(lp.t);
+    if (lp && lp.on) { el.classList.remove("scrubbing"); if (onEnd) onEnd(); }
+    lp = null;
+  };
+  el.addEventListener("touchstart", e => {
+    end();
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    lp = { x: t.clientX, y: t.clientY, on: false };
+    lp.t = setTimeout(() => {
+      if (!lp) return;
+      lp.on = true;
+      el.classList.add("scrubbing");
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
+      onMove(lp.x);
+    }, 350);
+  }, { passive: true });
+  el.addEventListener("touchmove", e => {
+    if (!lp) return;
+    const t = e.touches[0];
+    if (lp.on) { if (e.cancelable) e.preventDefault(); onMove(t.clientX); return; }
+    if (Math.hypot(t.clientX - lp.x, t.clientY - lp.y) > 8) end();
+  }, { passive: false });
+  el.addEventListener("touchend", e => { if (lp && lp.on && e.cancelable) e.preventDefault(); end(); }, { passive: false });
+  el.addEventListener("touchcancel", end);
+  el.addEventListener("contextmenu", e => { if (lp || el.classList.contains("scrubbing")) e.preventDefault(); });
+}
+// 圖表在第一次被摸到時才掛上（圖表常重畫，不必每次綁）
+document.addEventListener("touchstart", e => {
+  const b = e.target.closest && e.target.closest(".chartbox");
+  if (!b || b._lpBound) return;
+  b._lpBound = true;
+  bindLongPress(b, x => { document.querySelectorAll(".chartbox.tipping").forEach(o => { if (o !== b) tipHide(o); }); tipShow(b, x); });
+}, { capture: true, passive: true });
 document.addEventListener("pointerout", e => { const b = e.target.closest && e.target.closest(".chartbox"); if (b && e.pointerType === "mouse" && !b.contains(e.relatedTarget)) tipHide(b); });
 const tipRow = (label, val, color) => `<div class="tr"><span class="tk"${color ? ` style="color:${color}"` : ""}>${label}</span><b>${val}</b></div>`;
 
@@ -1899,7 +1979,7 @@ function renderSettle() {
       : `<div class="pl-row"><b>${n0(r.px)}</b><span class="pl-dist ${r.up ? "pos" : "neg"}">${sg(n0(r.dist))}<i>${pctTxt(r.pct)}</i></span><span class="pl-src">${r.src}</span>
         <span class="pl-p"><i>碰到 </i>${Math.round(r.touch)}%</span><span class="pl-p">${r.up ? "站上" : "跌破"} ${Math.round(r.close)}%</span></div>`).join("");
     ladder = `<div class="pl"><div class="pl-row pl-head"><span>價位</span><span>距收盤</span><span>來源</span><span>碰到</span><span>收盤站上／跌破</span></div>${body}</div>`;
-    plNote = `預期波動 ±${n0(PL.em)} 點（14 天價平 IV ${PL.atm}%）。未平倉看 ${PL.oi_exp ? mdd(PL.oi_exp) : "—"} 到期合約（${mdd(PL.oi_date)} 盤後）。機率為 ${PL.tab.since.replace(/-/g, "/")} 起 ${PL.tab.n} 個交易日的實際統計：以當天 IV 換算的一日波動為單位量距離，計算隔天最高、最低碰到，以及收盤站上、跌破的比例。網站版不含夜盤高低。最上、最下兩列為隔天最多漲跌停（個股漲跌幅 10% 換算的加權理論上下限）。其餘只列收盤 ±5% 內、上下各最多 5 條，相距 0.3% 內併成一條。`;
+    plNote = `預期波動 ±${n0(PL.em)} 點（14 天價平 IV ${PL.atm}%）。未平倉看 ${PL.oi_exp ? mdd(PL.oi_exp) : "—"} 到期合約（${mdd(PL.oi_date)} 盤後）。機率為 ${PL.tab.since.replace(/-/g, "/")} 起 ${PL.tab.n} 個交易日的實際統計：以當天 IV 換算的一日波動為單位量距離，計算隔天最高、最低碰到，以及收盤站上、跌破的比例。${PL.night && !PL.night.skip ? `夜盤高低為 ${mdd(PL.D)} 夜盤（大台 ${PL.night.contract}），扣期現價差 ${sg(String(PL.night.basis))} 點換成加權點數（以大台結算價近似）。` : PL.night && PL.night.skip ? PL.night.skip + "。" : "夜盤高低於隔天清晨補上。"}最上、最下兩列為隔天最多漲跌停（個股漲跌幅 10% 換算的加權理論上下限）。其餘只列收盤 ±5% 內、上下各最多 5 條，相距 0.3% 內併成一條。`;
   }
 
   // 回測
@@ -3089,7 +3169,7 @@ function renderSgCharts() {
 
   const titleIdx = `<div class="sg-ch-title">加權指數（<span class="sg-mk-monkey">猴</span>＝雙尾警示；<span class="sg-mk-sq hot" aria-hidden="true"></span><span class="sg-mk-sq put" aria-hidden="true"></span>推估／破表連續出現僅標示首日）</div>`;
 
-  const h1 = isMob ? 78 : 132, p1T = isMob ? 11 : 15, p1B = isMob ? 9 : 11, plotH1 = h1 - p1T - p1B;
+  const h1 = isMob ? 112 : 132, p1T = isMob ? 11 : 15, p1B = isMob ? 9 : 11, plotH1 = h1 - p1T - p1B;
   const T1 = niceTicks(Math.min(...cs), Math.max(...cs), 4);
   const yIdx = v => p1T + (T1.hi - v) / (T1.hi - T1.lo) * plotH1;
   const fa1 = axisNum(T1.step);
@@ -3107,7 +3187,7 @@ function renderSgCharts() {
   const markers = buildMarkers(yIdx, 2, h1 - 2);
   const svg1 = `<svg id="sgChartIdx" viewBox="0 0 ${w} ${h1}" style="width:100%;height:auto;display:block;">${grid1}<path d="${idxPath}" fill="none" stroke="var(--text)" stroke-width="1.8"/>${markers}</svg>`;
 
-  const h2 = isMob ? 76 : 124, p2T = 5, p2B = isMob ? 15 : 18, plotH2 = h2 - p2T - p2B;
+  const h2 = isMob ? 100 : 124, p2T = 5, p2B = isMob ? 15 : 18, plotH2 = h2 - p2T - p2B;
   const yGauge = v => p2T + (100 - v) / 100 * plotH2;
   const gTicks = [0, 20, 40, 60, 80, 100];
   const grid2 = gTicks.map(v => {
@@ -3163,44 +3243,17 @@ function renderSgCharts() {
   wrap._idxOfX = idxOfX;
   if (!wrap._lpBound) {
     wrap._lpBound = true;
-    let lp = null;
     const tagEl = () => wrap.querySelector(".sg-scrub-tag") || wrap.appendChild(Object.assign(document.createElement("div"), { className: "sg-scrub-tag" }));
-    const scrubTo = clientX => {
+    bindLongPress(wrap, clientX => {
       const i = wrap._idxOfX(clientX), r = wrap._meta.view[i];
+      SG_LOCKED = true;
       sgSelectIndex(i);
       const el = tagEl();
       el.textContent = `${sgFmtDate(r.d)}　加權 ${r.c != null ? Math.round(r.c).toLocaleString() : "—"}　恐慌 ${r.score ?? "—"}　FOMO ${r.fomo ?? "—"}`;
       el.style.display = "block";
       const rect = wrap.getBoundingClientRect(), px = clientX - rect.left;
       el.style.left = Math.max(0, Math.min(rect.width - el.offsetWidth, px - el.offsetWidth / 2)) + "px";
-    };
-    const end = () => {
-      if (lp) clearTimeout(lp.t);
-      if (lp && lp.on) { wrap.classList.remove("scrubbing"); const el = wrap.querySelector(".sg-scrub-tag"); if (el) el.style.display = "none"; }
-      lp = null;
-    };
-    wrap.addEventListener("touchstart", e => {
-      end();
-      if (e.touches.length !== 1) return;
-      const t = e.touches[0];
-      lp = { x: t.clientX, y: t.clientY, on: false };
-      lp.t = setTimeout(() => {
-        if (!lp) return;
-        lp.on = true; SG_LOCKED = true;
-        wrap.classList.add("scrubbing");
-        if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
-        scrubTo(lp.x);
-      }, 350);
-    }, { passive: true });
-    wrap.addEventListener("touchmove", e => {
-      if (!lp) return;
-      const t = e.touches[0];
-      if (lp.on) { if (e.cancelable) e.preventDefault(); scrubTo(t.clientX); return; }
-      if (Math.hypot(t.clientX - lp.x, t.clientY - lp.y) > 8) end();
-    }, { passive: false });
-    wrap.addEventListener("touchend", e => { if (lp && lp.on && e.cancelable) e.preventDefault(); end(); }, { passive: false });
-    wrap.addEventListener("touchcancel", end);
-    wrap.addEventListener("contextmenu", e => { if (lp || wrap.classList.contains("scrubbing")) e.preventDefault(); });
+    }, () => { const el = wrap.querySelector(".sg-scrub-tag"); if (el) el.style.display = "none"; });
   }
   wrap.onpointerleave = e => {
     if (e.pointerType !== "mouse" || SG_LOCKED) return;
