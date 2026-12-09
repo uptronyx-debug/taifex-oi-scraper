@@ -1015,8 +1015,8 @@
   details.foot-src > summary::-webkit-details-marker{ display:none; }
   details.foot-src > summary::before{ content:"＋"; }
   details.foot-src[open] > summary::before{ content:"－"; }
-  #srcNote{ padding:2px 0 4px 1.5em; }
-  #srcNote a{ display:block; width:fit-content; color:var(--text-muted); text-underline-offset:2px; }
+  .src-note{ padding:2px 0 4px 1.5em; }
+  .src-note a{ display:block; width:fit-content; color:var(--text-muted); text-underline-offset:2px; }
   .foot-meta{ font-variant-numeric:tabular-nums; }
   .foot-copy{ justify-content:center; text-align:center; margin-top:10px; gap:18px; }
 
@@ -1178,6 +1178,9 @@
   @keyframes tabGrowY{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
   @keyframes tabDrop{ from{ transform:translateY(-6px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
   @media (prefers-reduced-motion:reduce){ .tab .tab-ic *{ animation:none !important; } }
+  /* 頁尾兩份：電腦版用外框最下方那份，手機版用各分頁框內那份 */
+  @media (max-width:1024px){ .wrap > footer{ display:none !important; } }
+  @media (min-width:1025px){ .tab-panel > footer{ display:none !important; } }
   /* 頁尾（資料來源、更新、瀏覽、版權）一律置底：內容不滿一頁時貼在最下方，不會飄在中間 */
   @media (min-width:1025px){
     .wrap{ min-height:100vh; display:flex; flex-direction:column; padding-bottom:28px; }
@@ -1300,11 +1303,11 @@ const stickTop = () => parseFloat(getComputedStyle(document.documentElement).get
   </div>
 
   <footer>
-    <details class="foot-src"><summary>資料來源</summary><div id="srcNote"></div></details>
-    <div class="foot-meta"><span id="updateNote"></span><span id="lastChecked"></span></div>
-    <div class="foot-meta" id="visitRow" style="display:none;">瀏覽 <span id="visitCount"></span> 次</div>
+    <details class="foot-src"><summary>資料來源</summary><div class="src-note"></div></details>
+    <div class="foot-meta"><span class="update-note"></span><span class="last-checked"></span></div>
+    <div class="foot-meta visit-row" style="display:none;">瀏覽 <span class="visit-count"></span> 次</div>
     <button type="button" class="foot-a2hs" data-a2hs hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg>加到主畫面</button>
-    <div class="foot-copy"><span>uptronyx.com © <span id="cpYear">2026</span></span><a href="mailto:hi@uptronyx.com">hi@uptronyx.com</a></div>
+    <div class="foot-copy"><span>uptronyx.com © <span class="cp-year">2026</span></span><a href="mailto:hi@uptronyx.com">hi@uptronyx.com</a></div>
   </footer>
 
 </div>
@@ -3634,9 +3637,8 @@ async function checkUpdate(force) {
   LAST_CHECK = Date.now();
   const ref = await dataVersion(DATA_FILES);
   if (force || ref !== CUR_REF) await loadAll(ref);
-  const el = document.getElementById("lastChecked");
   const t = new Date().toLocaleTimeString("zh-Hant-TW", { hour12: false, timeZone: "Asia/Taipei", hour: "2-digit", minute: "2-digit" });
-  if (el) el.textContent = "，" + (inAfterHoursWindow() ? "自動更新中，" : "") + "檢查於 " + t;
+  document.querySelectorAll(".last-checked").forEach(el => { el.textContent = "，" + (inAfterHoursWindow() ? "自動更新中，" : "") + "檢查於 " + t; });
 }
 firstLoad();
 setInterval(() => { if (document.visibilityState === "visible" && inAfterHoursWindow()) checkUpdate(false); }, 90000);
@@ -3716,20 +3718,32 @@ function resolveTab(t) { const a = TAB_ALIAS[t]; if (a) { setSubView(a[0], a[1])
 const isMobileLayout = () => window.innerWidth <= 1024;
 let CUR_TAB = "settle";
 let tabNavTarget = null, tabScrollEndTimer = null, tabInkRaf = 0;
-function renderFootNote(name) {
-  const info = TAB_INFO[name || CUR_TAB]; if (!info) return;
-  document.getElementById("srcNote").innerHTML = info.src.map(k => { const [f, n, u] = SRC[k]; const d = lastDate(f);
+function fillFoot(foot, name) {
+  const info = TAB_INFO[name]; if (!foot || !info) return;
+  foot.querySelector(".src-note").innerHTML = info.src.map(k => { const [f, n, u] = SRC[k];
     return `<a href="${u}" target="_blank" rel="noopener">${n}</a>`; }).join("")
-    + `<a href="/guide#${({ settle: "settle", sentiment: "sentiment", options: "options", futures: "futures", margin: "margin" })[name || CUR_TAB] || "settle"}">計算方式（指標說明）</a>`;
-  document.getElementById("updateNote").textContent = "更新：" + info.note;
+    + `<a href="/guide#${name}">計算方式（指標說明）</a>`;
+  foot.querySelector(".update-note").textContent = "更新：" + info.note;
 }
-function placeFooter(name) {
-  const foot = document.querySelector("footer");
-  const wrap = document.querySelector(".wrap");
-  if (!foot || !wrap) return;
-  const target = isMobileLayout() ? document.getElementById("panel-" + (name || CUR_TAB)) : wrap;
-  if (target && foot.parentElement !== target) target.appendChild(foot);
+// 手機：每個分頁框各放一份頁尾（不再於切換時搬動同一個頁尾，否則離開的分頁會變短、捲動位置被壓縮，滑回來畫面會跳）
+// 電腦：只顯示外框最下方那一份，內容跟著目前分頁
+function setupFooters() {
+  const base = document.querySelector(".wrap > footer");
+  if (!base) return;
+  base.classList.add("wrap-foot");
+  TAB_LIST.forEach(t => {
+    const panel = document.getElementById("panel-" + t);
+    if (!panel || panel.querySelector(":scope > footer")) return;
+    const f = base.cloneNode(true);
+    f.classList.remove("wrap-foot"); f.classList.add("panel-foot");
+    panel.appendChild(f);
+    fillFoot(f, t);
+  });
 }
+function renderFootNote(name) {
+  fillFoot(document.querySelector(".wrap > footer"), name || CUR_TAB);
+}
+function placeFooter() {}
 function syncTabInk() {
   const ink = document.getElementById("tabInk");
   const pager = document.getElementById("tabPager");
@@ -3843,6 +3857,7 @@ function setTheme(t) {
 document.getElementById("themeToggle").addEventListener("click", () =>
   setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light"));
 setTheme(document.documentElement.dataset.theme || "dark");
+setupFooters();
 (function initTab() {
   let t = location.hash.slice(1);
   if (!t) { try { t = localStorage.getItem("tab") || ""; } catch (e) {} }
@@ -3858,7 +3873,7 @@ window.addEventListener("hashchange", () => {
 });
 
 // 版權年份：2026 起，跨年自動變成 2026–今年
-(function () { const y = new Date().getFullYear(); document.getElementById("cpYear").textContent = y > 2026 ? "2026–" + y : "2026"; })();
+(function () { const y = new Date().getFullYear(); document.querySelectorAll(".cp-year").forEach(el => { el.textContent = y > 2026 ? "2026–" + y : "2026"; }); })();
 
 // ================= 瀏覽人次 =================
 (function visits() {
@@ -3871,8 +3886,8 @@ window.addEventListener("hashchange", () => {
     .then(j => {
       if (typeof j.value !== "number") return;
       try { localStorage.setItem("visitDay", today); } catch (e) {}
-      document.getElementById("visitCount").textContent = j.value.toLocaleString();
-      document.getElementById("visitRow").style.display = "block";
+      document.querySelectorAll(".visit-count").forEach(el => { el.textContent = j.value.toLocaleString(); });
+      document.querySelectorAll(".visit-row").forEach(el => { el.style.display = "block"; });
     }).catch(() => {});
 })();
 </script>
