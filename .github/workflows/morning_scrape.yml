@@ -1,0 +1,39 @@
+name: 清晨抓取夜盤高低（價位梯）
+
+# 主要由 Google Apps Script 在平日 05:30～08:30 每 10 分鐘觸發；這裡的排程只是備援（GitHub 排程常延遲）。
+# 已經抓到今天查詢日的夜盤就會在幾秒內略過。
+on:
+  schedule:
+    - cron: "40 22 * * 0-4"   # 台北 週一～週五 06:40
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: morning
+  cancel-in-progress: false
+
+jobs:
+  night:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Taipei
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: 抓夜盤高低，重算價位梯
+        run: |
+          python scraper_tx_night.py
+          python price_ladder.py
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in data/tx_night.csv data/price_ladder.json; do [ -f "$f" ] && git add "$f"; done
+          git diff --staged --quiet && echo "沒有新資料" || git commit -m "auto: 夜盤高低、價位梯 $(date +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep 5; done

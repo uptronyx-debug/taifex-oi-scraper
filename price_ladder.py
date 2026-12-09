@@ -1,5 +1,7 @@
 """
-價位梯（明日參考，盤後版）：移植自私人看盤 mview.py 的 prob_table() 與 ladder()，算法相同，只是沒有夜盤。
+價位梯（明日參考，盤後版）：移植自私人看盤 mview.py 的 prob_table() 與 ladder()，算法相同。
+夜盤高低：期交所夜盤日資料（data/tx_night.csv，隔天清晨才有），扣「大台當天結算價 − 加權收盤」換成加權點數；
+         月結算當天夜盤換月，不換算（同私人看盤）。私人看盤用 13:29 的大台價算價差，這裡只有日資料，用結算價近似。
 
 價位來源：月線、季線、年線、近 20 日最高／最低、預期波動上下緣（收盤 ×（1 ± 14 天價平 IV ÷ √252））、
          最近到期合約的 Call／Put 未平倉大量區（最大量，以及價外且 ≥1,500 口）。
@@ -143,7 +145,22 @@ def _label(g):
     return "＋".join(names)
 
 
-def ladder(tx, sk, D, chain, tab):
+def night_of(D, C):
+    """D 日盤之後的夜盤高低（換成加權點數）；還沒有資料回傳 None"""
+    rows = [r for r in _read_csv("tx_night.csv") if r["date"].replace("/", "-") == D]
+    if not rows:
+        return None
+    n = rows[-1]
+    day = [r for r in _read_csv("tx_month_oi.csv") if r["date"].replace("/", "-") == D and float(r["settle"] or 0) > 0]
+    same = [r for r in day if r["contract"] == n["contract"]]
+    if not same:
+        return {"skip": "%s 月結算，夜盤換成下個月合約，期現價差不同，不換算" % D[5:].replace("-", "/")}
+    basis = float(same[0]["settle"]) - C
+    hi, lo = float(n["high"]), float(n["low"])
+    return {"hi": round(hi - basis), "lo": round(lo - basis), "hi_f": hi, "lo_f": lo, "basis": round(basis), "contract": n["contract"]}
+
+
+def ladder(tx, sk, D, chain, tab, night=None):
     i = next(j for j, r in enumerate(tx) if r[0] == D)
     C = tx[i][4]
     atm = sk[D]["atm"]
@@ -157,6 +174,9 @@ def ladder(tx, sk, D, chain, tab):
     if w:
         cand.append({"px": max(r[2] for r in w), "kind": "hl", "name": "近 20 日最高"})
         cand.append({"px": min(r[3] for r in w), "kind": "hl", "name": "近 20 日最低"})
+    if night and not night.get("skip"):
+        cand.append({"px": night["hi"], "kind": "night", "name": "夜盤最高"})
+        cand.append({"px": night["lo"], "kind": "night", "name": "夜盤最低"})
     cand.append({"px": C * (1 + s1), "kind": "em", "name": "預期波動上緣"})
     cand.append({"px": C * (1 - s1), "kind": "em", "name": "預期波動下緣"})
     cand += _oi_levels(chain, C) if chain else []
@@ -190,8 +210,10 @@ def build():
         print("  價位梯：歷史樣本不足")
         return
     chain, near, O = chain_of(D)
-    lad = ladder(tx, sk, D, chain, tab)
-    out = {"D": D, "oi_date": O, "oi_exp": near, **lad,
+    C = next(r[4] for r in tx if r[0] == D)
+    night = night_of(D, C)
+    lad = ladder(tx, sk, D, chain, tab, night)
+    out = {"D": D, "oi_date": O, "oi_exp": near, "night": night, **lad,
            "tab": {k: ([round(x, 4) for x in v] if isinstance(v, list) else v) for k, v in tab.items()}}
     txt = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     old = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else None
