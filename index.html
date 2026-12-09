@@ -1099,6 +1099,18 @@
     .tabs{ margin:0 -14px; padding:6px 2px calc(6px + env(safe-area-inset-bottom, 0px)); }
     .tab{ flex:1 1 0; font-size:11px; padding:4px 0 2px; min-height:52px; }
   }
+  /* 頁尾（資料來源、更新、瀏覽、版權）一律置底：內容不滿一頁時貼在最下方，不會飄在中間 */
+  @media (min-width:1025px){
+    .wrap{ min-height:100vh; display:flex; flex-direction:column; padding-bottom:28px; }
+    .wrap > *{ flex-shrink:0; }
+    .wrap > footer{ margin-top:auto; }
+    .wrap > .tab-pager{ margin-bottom:40px; }
+  }
+  @media (max-width:1024px){
+    .tab-panel{ display:flex !important; flex-direction:column; }
+    .tab-panel > *{ flex-shrink:0; }
+    .tab-panel > footer{ margin-top:auto; padding-top:34px; }
+  }
   /* 玩波動（手機）：刻度 → 走勢圖 → 六個指標 → 微笑曲線，長按走勢圖時上下的數字都看得到 */
   @media (max-width:860px){
     .sg-main, html.ui2 .sg-main{ display:contents; }
