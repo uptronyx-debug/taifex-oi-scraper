@@ -31,6 +31,8 @@ JOB_SCRAPERS = {
         ("加權指數收盤", ["scraper_taiex.py"]),
         ("選擇權情緒刻度", ["scraper_skew.py"]),
         ("正2 ETF 期貨", ["scraper_etf_fut.py"]),
+        ("加權指數開高低收", ["scraper_taiex_ohlc.py"]),
+        ("價位梯", ["price_ladder.py"]),
     ],
     "margin": [
         ("融資餘額", ["scraper_margin.py"]),

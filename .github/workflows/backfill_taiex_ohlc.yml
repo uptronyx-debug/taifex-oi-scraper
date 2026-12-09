@@ -1,0 +1,42 @@
+name: 補資料：加權指數開高低收（價位梯用）
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "起點（情緒刻度從 2024/10 起，前面多抓一個月）"
+        default: "2024/09/01"
+      end_date:
+        description: "終點"
+        default: "2026/12/09"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backfill-ohlc
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Asia/Taipei
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: 補抓加權指數開高低收，重算價位梯
+        run: |
+          python scraper_taiex_ohlc.py --backfill "${{ inputs.start_date }}" "${{ inputs.end_date }}"
+          python price_ladder.py
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/taiex_ohlc.csv data/price_ladder.json
+          git diff --staged --quiet && echo "沒有新資料" || git commit -m "auto: 補加權指數開高低收、價位梯"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep 5; done
