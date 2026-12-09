@@ -1081,24 +1081,59 @@
     html.ui2 .stat.clickable::after{ top:11px; right:11px; }
     html.ui2 .trend-table th, html.ui2 .trend-table td{ padding:7px 4px; }
   }
-  /* ===== 手機／平板：分頁列移到底部，圖示＋文字，像 APP 的底部導覽 ===== */
+  /* ===== 主分頁五行配色（顏色取自 LOGO）：玩結算＝火、玩波動＝水、選擇權＝木、法人期現＝土、融資＝金 ===== */
+  .tab[data-tab="settle"]{ --tc:#F07A5F; }
+  .tab[data-tab="sentiment"]{ --tc:#7FA8EC; }
+  .tab[data-tab="options"]{ --tc:#5FBF83; }
+  .tab[data-tab="futures"]{ --tc:#CF9A63; }
+  .tab[data-tab="margin"]{ --tc:#E6B93A; }
+  :root[data-theme="light"] .tab[data-tab="settle"]{ --tc:#C8402E; }
+  :root[data-theme="light"] .tab[data-tab="sentiment"]{ --tc:#24426E; }
+  :root[data-theme="light"] .tab[data-tab="options"]{ --tc:#3E7B4F; }
+  :root[data-theme="light"] .tab[data-tab="futures"]{ --tc:#7E5228; }
+  :root[data-theme="light"] .tab[data-tab="margin"]{ --tc:#94690A; }
+  @media (min-width:1025px){
+    .tab.active, html.ui2 .tab.active{ color:var(--tc); border-bottom-color:var(--tc); }
+  }
+
+  /* ===== 手機／平板：底部浮動導覽列，圖示＋文字，目前分頁用五行色標示 ===== */
   @media (max-width:1024px){
-    .tabs{ order:3; margin:0 -24px; padding:6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); justify-content:space-around;
-      border-bottom:none; border-top:1px solid var(--divider); background:var(--bg); }
-    html.ui2 .tabs{ border-top-color:var(--hair); }
-    .tab-pager{ order:2; }
+    .wrap{ position:relative; }
+    .tabs, html.ui2 .tabs{ position:absolute; z-index:30; left:50%; transform:translateX(-50%);
+      bottom:calc(10px + env(safe-area-inset-bottom, 0px)); width:min(100% - 20px, 560px); margin:0;
+      display:flex; justify-content:space-around; padding:6px 4px; border:1px solid var(--hair, var(--divider)); border-radius:22px;
+      background:color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+      box-shadow:0 8px 26px rgba(0,0,0,.42); }
+    :root[data-theme="light"] .tabs{ box-shadow:0 8px 24px rgba(60,44,20,.14); border-color:color-mix(in srgb, var(--text) 12%, transparent); }
     .tab{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-      padding:4px 0 2px; min-height:52px; font-size:11px; font-weight:600; letter-spacing:0; position:relative; z-index:1; }
-    .tab.active{ color:var(--text); }
-    .tab-ic{ display:block; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+      padding:4px 0 2px; min-height:52px; font-size:11px; font-weight:600; letter-spacing:.02em; position:relative; z-index:1;
+      color:var(--text-muted); transition:color .2s; -webkit-tap-highlight-color:transparent; }
+    .tab.active, html.ui2 .tab.active{ color:var(--tc); }
+    .tab-ic{ display:block; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+    :root:not([data-theme="light"]) .tab.active .tab-ic{ filter:drop-shadow(0 0 4px color-mix(in srgb, var(--tc) 55%, transparent)); }
     .tab-ink{ top:6px; bottom:auto; height:30px; background:transparent; border-radius:0; }
-    .tab-ink::before{ content:""; position:absolute; left:50%; top:0; width:56px; height:30px; margin-left:-28px; border-radius:15px; background:var(--accent-soft); }
-    .tab-panel{ padding-bottom:20px; }
+    .tab-ink::before{ content:""; position:absolute; left:50%; top:0; width:56px; height:30px; margin-left:-28px; border-radius:15px;
+      background:color-mix(in srgb, var(--ink-c, var(--accent)) 20%, transparent); }
+    :root[data-theme="light"] .tab-ink::before{ background:color-mix(in srgb, var(--ink-c, var(--accent)) 13%, transparent); }
+    .tab-panel, html.ui2 .tab-panel{ padding-bottom:calc(92px + env(safe-area-inset-bottom, 0px)); }
+
+    /* 切換到某分頁時，圖示做一次短動畫（只播一次，不循環） */
+    .tab-ic .a-pop, .tab-ic .a-grow-l, .tab-ic .a-grow-r, .tab-ic .a-rise, .tab-ic .a-drop{ transform-box:fill-box; }
+    .tab.active .a-pop{ transform-origin:center; animation:tabPop .5s cubic-bezier(.34,1.56,.64,1) both; }
+    .tab.active .a-draw{ stroke-dasharray:1; animation:tabDraw .6s ease-out both; }
+    .tab.active .a-grow-l{ transform-origin:right center; animation:tabGrowX .42s ease-out both; }
+    .tab.active .a-grow-r{ transform-origin:left center; animation:tabGrowX .42s ease-out both; }
+    .tab.active .a-rise{ transform-origin:center bottom; animation:tabGrowY .42s ease-out both; }
+    .tab.active .a-drop{ animation:tabDrop .38s cubic-bezier(.34,1.4,.64,1) both; }
+    .tab.active .a-d1{ animation-delay:.09s; }
+    .tab.active .a-d2{ animation-delay:.18s; }
   }
-  @media (max-width:700px){
-    .tabs{ margin:0 -14px; padding:6px 2px calc(6px + env(safe-area-inset-bottom, 0px)); }
-    .tab{ flex:1 1 0; font-size:11px; padding:4px 0 2px; min-height:52px; }
-  }
+  @keyframes tabPop{ from{ transform:scale(.3); } to{ transform:scale(1); } }
+  @keyframes tabDraw{ from{ stroke-dashoffset:1; } to{ stroke-dashoffset:0; } }
+  @keyframes tabGrowX{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+  @keyframes tabGrowY{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
+  @keyframes tabDrop{ from{ transform:translateY(-6px); opacity:0; } to{ transform:translateY(0); opacity:1; } }
+  @media (prefers-reduced-motion:reduce){ .tab .tab-ic *{ animation:none !important; } }
   /* 頁尾（資料來源、更新、瀏覽、版權）一律置底：內容不滿一頁時貼在最下方，不會飄在中間 */
   @media (min-width:1025px){
     .wrap{ min-height:100vh; display:flex; flex-direction:column; padding-bottom:28px; }
@@ -1179,11 +1214,11 @@ const stickTop = () => parseFloat(getComputedStyle(document.documentElement).get
   </header>
 
   <nav class="tabs">
-    <button class="tab active" data-tab="settle"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span>玩結算</span></button>
-    <button class="tab" data-tab="sentiment"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12c1.6-4.2 3.2-4.2 4.8 0s3.2 4.2 4.7 0 3.2-4.2 4.8 0 3.1 4.2 4.7 0"/></svg><span>玩波動</span></button>
-    <button class="tab" data-tab="options"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/><path d="M12 7H6M12 11H3.5M12 15H7.5"/><path d="M12 9h5M12 13h7.5M12 17h3.5"/></svg><span>選擇權</span></button>
-    <button class="tab" data-tab="futures"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5 12 4.5l8.5 5"/><path d="M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5"/><path d="M3.5 20h17"/></svg><span>法人期現</span></button>
-    <button class="tab" data-tab="margin"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="6.5" ry="2.5"/><path d="M5.5 6.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5"/><path d="M5.5 11.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5"/></svg><span>融資</span></button>
+    <button class="tab active" data-tab="settle"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle class="a-pop" cx="12" cy="12" r="4.5"/><circle class="a-pop a-d1" cx="12" cy="12" r="1" fill="currentColor"/></svg><span>玩結算</span></button>
+    <button class="tab" data-tab="sentiment"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path class="a-draw" pathLength="1" d="M2.5 12c1.6-4.2 3.2-4.2 4.8 0s3.2 4.2 4.7 0 3.2-4.2 4.8 0 3.1 4.2 4.7 0"/></svg><span>玩波動</span></button>
+    <button class="tab" data-tab="options"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16"/><path class="a-grow-l" d="M12 7H6M12 11H3.5M12 15H7.5"/><path class="a-grow-r a-d1" d="M12 9h5M12 13h7.5M12 17h3.5"/></svg><span>選擇權</span></button>
+    <button class="tab" data-tab="futures"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path class="a-drop" d="M3.5 9.5 12 4.5l8.5 5"/><path class="a-rise" d="M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5"/><path d="M3.5 20h17"/></svg><span>法人期現</span></button>
+    <button class="tab" data-tab="margin"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="a-drop a-d2" cx="12" cy="6.5" rx="6.5" ry="2.5"/><path class="a-drop a-d1" d="M5.5 6.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5"/><path class="a-drop" d="M5.5 11.5v5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5v-5"/></svg><span>融資</span></button>
     <span class="tab-ink" id="tabInk" aria-hidden="true"></span>
   </nav>
 
@@ -3622,6 +3657,13 @@ function syncTabInk() {
   const w = b0.offsetWidth + (b1.offsetWidth - b0.offsetWidth) * f;
   ink.style.width = w.toFixed(1) + "px";
   ink.style.transform = `translateX(${x.toFixed(1)}px)`;
+  const c0 = tabColor(b0), c1 = tabColor(b1);
+  if (c0 && c1) ink.style.setProperty("--ink-c", `rgb(${c0.map((v, k) => Math.round(v + (c1[k] - v) * f)).join(",")})`);
+}
+function tabColor(btn) {
+  const h = getComputedStyle(btn).getPropertyValue("--tc").trim();
+  const m = /^#([0-9a-f]{6})$/i.exec(h);
+  return m ? [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)) : null;
 }
 function applyTabState(name) {
   CUR_TAB = name;
@@ -3707,6 +3749,7 @@ function setTheme(t) {
   btn.dataset.on = t;
   btn.setAttribute("aria-pressed", t === "light" ? "true" : "false");
   try { localStorage.setItem("theme", t); } catch (e) {}
+  if (typeof syncTabInk === "function") syncTabInk();
 }
 document.getElementById("themeToggle").addEventListener("click", () =>
   setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light"));
