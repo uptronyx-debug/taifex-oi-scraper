@@ -1189,9 +1189,11 @@ const SUBVIEWS = {
   futures: [["fut", "外資大台"], ["etf", "正2 ETF"]],
   margin: [["mg", "融資 vs 大盤"], ["top", "個股排行"]],
 };
+// 選擇權分頁順序調整後改用新鍵，讓履約價分佈成為預設（其他分頁沿用舊鍵）
+const subKey = tab => (tab === "options" ? "sub2:" : "sub:") + tab;
 function subView(tab) {
   let v = null;
-  try { v = localStorage.getItem("sub:" + tab); } catch (e) {}
+  try { v = localStorage.getItem(subKey(tab)); } catch (e) {}
   const keys = SUBVIEWS[tab].map(x => x[0]);
   return keys.includes(v) ? v : keys[0];
 }
@@ -1201,7 +1203,7 @@ function subNavHtml(tab) {
     `<button type="button" role="tab" data-v="${k}" class="${k === cur ? "on" : ""}" aria-selected="${k === cur}" onclick="setSubView('${tab}','${k}')">${l}</button>`).join("")}</div>`;
 }
 function setSubView(tab, k) {
-  try { localStorage.setItem("sub:" + tab, k); } catch (e) {}
+  try { localStorage.setItem(subKey(tab), k); } catch (e) {}
   const panel = document.getElementById("panel-" + tab);
   if (!panel) return;
   panel.dataset.view = k;
