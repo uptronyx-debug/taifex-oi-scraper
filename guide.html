@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>期權玩家指標說明｜uptronyx</title>
+<meta name="description" content="期權玩家的計算方式：台指選擇權結算推估（法人四格）、價位梯的歷史碰到率、恐慌與 FOMO 情緒刻度，以及法人期現、融資各項數據的來源與更新時間。">
+<link rel="canonical" href="https://options.uptronyx.com/guide">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="期權玩家">
+<meta property="og:title" content="期權玩家指標說明｜uptronyx">
+<meta property="og:description" content="結算推估、價位梯、情緒刻度的計算方式與資料來源。">
+<meta property="og:url" content="https://options.uptronyx.com/guide">
+<meta property="og:image" content="https://options.uptronyx.com/og.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=6">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1C1A17">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;600&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"期權玩家指標說明","inLanguage":"zh-Hant-TW",
+ "about":["台指選擇權","結算推估","價位梯","情緒刻度","隱含波動率"],
+ "publisher":{"@type":"Organization","name":"uptronyx","url":"https://uptronyx.com"},
+ "mainEntityOfPage":"https://options.uptronyx.com/guide"}
+</script>
+<style>
+  :root, :root[data-theme="dark"]{ --bg:#1C1A17; --surface:#262420; --text:#EFE8D6; --muted:#CFC6B4; --line:#3A362F; --accent:#6E9BE0; }
+  :root[data-theme="light"]{ --bg:#F3EEE3; --surface:#FBF8F1; --text:#1C1A17; --muted:#5A5143; --line:#DDD3C1; --accent:#24426E; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:'Noto Sans TC', sans-serif; font-size:15.5px; line-height:1.8; }
+  .wrap{ max-width:960px; margin:0 auto; padding:18px 24px 40px; min-height:100vh; display:flex; flex-direction:column; }
+  header{ position:sticky; top:0; z-index:5; background:var(--bg); display:flex; align-items:center; gap:14px; padding:10px 0 12px; border-bottom:1px solid var(--line); }
+  header a.back{ color:var(--text); text-decoration:none; font-weight:600; }
+  header .brand{ display:flex; align-items:center; gap:10px; margin-left:auto; color:var(--text); text-decoration:none; }
+  header .brand img{ width:28px; height:28px; }
+  header .brand b{ font-family:'Noto Serif TC', serif; font-size:17px; letter-spacing:.06em; }
+  main{ flex:1; }
+  h1{ font-family:'Noto Serif TC', serif; font-size:30px; line-height:1.35; margin:28px 0 6px; }
+  .lead{ color:var(--muted); margin:0 0 18px; }
+  nav.toc{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px; }
+  nav.toc a{ padding:4px 12px; border:1px solid var(--line); border-radius:999px; color:var(--text); text-decoration:none; font-size:14px; }
+  h2{ font-family:'Noto Serif TC', serif; font-size:23px; margin:40px 0 4px; padding-top:8px; scroll-margin-top:70px; }
+  h3{ font-size:17px; margin:24px 0 6px; scroll-margin-top:70px; }
+  p, li{ max-width:46em; }
+  ul, ol{ padding-left:1.4em; margin:6px 0 10px; }
+  li{ margin:3px 0; }
+  table{ border-collapse:collapse; width:100%; max-width:46em; margin:8px 0 14px; font-size:14.5px; }
+  th, td{ text-align:left; vertical-align:top; padding:7px 10px 7px 0; border-bottom:1px solid var(--line); }
+  th{ color:var(--muted); font-weight:600; white-space:nowrap; }
+  code, .num{ font-family:'Roboto Mono', monospace; font-size:.95em; }
+  .formula{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 14px; max-width:46em; font-family:'Roboto Mono', 'Noto Sans TC', monospace; font-size:14.5px; }
+  .cta{ display:inline-block; margin-top:14px; padding:8px 18px; border-radius:999px; background:var(--accent); color:var(--bg); text-decoration:none; font-weight:700; }
+  footer{ margin-top:48px; padding-top:14px; border-top:1px solid var(--line); text-align:center; font-size:13px; color:var(--muted); display:flex; gap:18px; justify-content:center; flex-wrap:wrap; }
+  footer a{ color:var(--muted); }
+  @media (max-width:700px){ .wrap{ padding:10px 16px 28px; } h1{ font-size:25px; } h2{ font-size:20px; } body{ font-size:15px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="/">← 期權玩家</a>
+  <a class="brand" href="/"><img src="favicon.svg?v=6" alt=""><b>期權玩家</b></a>
+</header>
+<main>
+<h1>期權玩家指標說明</h1>
+<p class="lead">期權玩家整理臺灣期貨交易所與臺灣證券交易所的公開資料，於每日盤後計算台指選擇權籌碼、結算推估、價位梯與情緒刻度。以下說明各分頁的資料來源與計算方式。</p>
+<nav class="toc">
+  <a href="#settle">結算推估</a><a href="#ladder">價位梯</a><a href="#sentiment">情緒刻度</a><a href="#options">選擇權</a><a href="#futures">法人期現</a><a href="#margin">融資</a><a href="#data">資料來源與更新時間</a>
+</nav>
+
+<h2 id="settle">結算推估（玩結算）</h2>
+<p>依外資與自營商的選擇權部位變化，推估下一個結算日加權指數的方向與點位。</p>
+<h3>研判時點</h3>
+<p>主策略為週二盤後推估週三結算、週四盤後推估週五結算；其他交易日同樣計算，但僅供參考。</p>
+<h3>法人四格</h3>
+<p>以外資與自營商的買權、賣權淨金額與淨口數，比較前一個交易日的變化，推論價內與價外部位的買賣方向：</p>
+<table>
+  <tr><th>金額</th><th>口數</th><th>推論</th></tr>
+  <tr><td>增加</td><td>增加</td><td>價內、價外皆為買進</td></tr>
+  <tr><td>減少</td><td>減少</td><td>價內、價外皆為賣出</td></tr>
+  <tr><td>減少</td><td>增加</td><td>賣價內、買價外</td></tr>
+  <tr><td>增加</td><td>減少</td><td>買價內、賣價外</td></tr>
+</table>
+<p>外資與自營商同向的格位（價內買權、價外買權、價內賣權、價外賣權），推估散戶為反向部位。法人部位為全部到期月份合計。</p>
+<h3>研判規則</h3>
+<ul>
+  <li>法人同向達 3 格以上，才判定「拉高」或「壓低」；未達 3 格一律列為「觀望」。</li>
+  <li>「觀望（偏拉高）」表示同向格位的票數偏向拉高，但格數不足；「觀望」無括號表示多空票數相同。</li>
+</ul>
+<h3>推估點位與區間</h3>
+<ul>
+  <li>取當週到期合約未平倉 1,500 口以上、且在收盤價上下 5% 內的履約價。</li>
+  <li>收盤價上方最近的買權大量區為空方防線，下方最近的賣權大量區為多方防線。</li>
+  <li>推估點位：拉高取上方大量區、壓低取下方大量區、觀望取兩者中點。</li>
+  <li>推估區間：兩條防線各向外延伸「防線間距 × 130 ÷ 500」點。</li>
+  <li>點位一律以加權指數（現貨）計算。歷史上約六成的結算日收盤落在推估區間內。</li>
+</ul>
+<h3>回測</h3>
+<p>以加權指數在研判日與結算日的收盤漲跌驗證主策略。網頁同時列出「一律拉高」的基準命中率作為對照，並列出每一次的研判與結果（包含未命中）。</p>
+
+<h2 id="ladder">價位梯（玩結算）</h2>
+<p>下一個交易日的參考價位：列出各價位與收盤價的距離，以及歷史上隔天盤中碰到、收盤站上或跌破該價位的比例。</p>
+<h3>價位來源</h3>
+<ul>
+  <li>均線：月線（20 日）、季線（60 日）、年線（240 日）。</li>
+  <li>近 20 個交易日的最高價與最低價。</li>
+  <li>前一晚夜盤的最高價與最低價：以臺股期貨夜盤高低扣除期現價差，換算為加權指數點數。月結算日的夜盤已換約，不換算。</li>
+  <li>預期波動上緣與下緣：收盤價加減一日預期波動。</li>
+  <li>未平倉大量履約價：最大未平倉，以及價外 1,500 口以上的履約價。</li>
+  <li>結算推估的多空防線。</li>
+</ul>
+<p>相距 0.3% 內的價位合併為一條，只列收盤價上下 5% 內、上下各最多 5 條。最上與最下兩列為隔天最多漲跌停（個股漲跌幅 10% 換算的加權指數理論上下限）。</p>
+<h3>碰到與站上、跌破的比例</h3>
+<p>以當天 14 天固定天期的價平隱含波動率換算一日預期波動，作為衡量距離的單位：</p>
+<div class="formula">一日預期波動 ＝ 價平 IV ÷ √252<br>距離倍數 ＝ |ln(價位 ÷ 收盤價)| ÷ 一日預期波動</div>
+<p>再統計歷史交易日中，隔天最高價或最低價達到該倍數的比例（碰到），以及隔天收盤站上或跌破的比例。比例為實際發生的次數占比，不使用常態分布假設。</p>
+
+<h2 id="sentiment">情緒刻度（玩波動）</h2>
+<p>恐慌刻度衡量市場對下跌避險的需求強度，FOMO 刻度衡量市場追逐上漲的程度。兩者皆為 0～100，以當日之前 250 個交易日（約一年）為比較基準，每日盤後計算。</p>
+<h3>資料與計算</h3>
+<table>
+  <tr><th>項目</th><th>說明</th></tr>
+  <tr><td>來源</td><td>期交所臺指選擇權每日交易行情（一般交易時段）；該到期合約總未平倉未達 1,000 口者不採用</td></tr>
+  <tr><td>價格</td><td>最後買賣價價差合理（不超過中價 25% 或 2 點）時採買賣中價，否則採結算價</td></tr>
+  <tr><td>標的價 F</td><td>以買賣權平價反推：取買權、賣權價格最接近的 3 個履約價，各算 F ＝ K ＋ e<sup>rT</sup>(C − P)，取中位數</td></tr>
+  <tr><td>剩餘時間 T</td><td>至到期日的日曆天數 ÷ 365；剩餘不足 1.5 天的到期不採用</td></tr>
+  <tr><td>隱含波動率</td><td>Black-76 模型、無風險利率 1.5%，僅採價外合約</td></tr>
+  <tr><td>Delta 位置</td><td>依各履約價的 Delta 線性內插，取得 Delta −0.10、−0.25、0.50、+0.25、+0.10 的 IV</td></tr>
+  <tr><td>固定 14 天</td><td>取 14 天前後兩個到期日，以總變異數（IV² × T）內插為 14 天，避免週選換約造成跳動</td></tr>
+</table>
+<h3>指標</h3>
+<table>
+  <tr><th>名稱</th><th>算法</th><th>意義</th></tr>
+  <tr><td>ATM IV</td><td>Delta 0.50 的 IV</td><td>整體保費水位，與期交所 VIX 高度相關</td></tr>
+  <tr><td>25D RR</td><td>P25 − C25</td><td>賣權相對買權的溢價；台指選常態為正值，以高低判讀</td></tr>
+  <tr><td>Put Skew</td><td>P10 − P25</td><td>深價外賣權相對價外賣權的溢價；數值越高，對急跌的避險需求越強</td></tr>
+  <tr><td>Call Skew</td><td>C10 − C25</td><td>深價外買權相對價外買權的溢價；常態為負值，轉正代表深價外買權需求升溫</td></tr>
+  <tr><td>RV（5 日）</td><td>加權指數近 5 日日報酬的年化波動</td><td>近期實際波動，單位與 IV 相同</td></tr>
+  <tr><td>IV/RV</td><td>ATM IV ÷ RV</td><td>大於 1 屬常態；小於 1 多見於急漲急跌期間</td></tr>
+</table>
+<p>P10、P25 為 Delta −0.10、−0.25 的賣權；C25、C10 為 Delta +0.25、+0.10 的買權。每項數值皆與當日之前 250 個交易日比較，取百分位（PR），不使用未來資料。</p>
+<h3>恐慌與 FOMO 刻度</h3>
+<div class="formula">恐慌 ＝〔PR(25D RR) ＋ PR(Put Skew)〕÷ 2<br>FOMO ＝〔PR(Call Skew) ＋ (100 − PR(25D RR))〕÷ 2</div>
+<table>
+  <tr><th>分數</th><th>恐慌刻度</th><th>FOMO 刻度</th></tr>
+  <tr><td class="num">80～100</td><td>極度恐慌</td><td>極度過熱</td></tr>
+  <tr><td class="num">60～80</td><td>偏恐慌</td><td>偏熱</td></tr>
+  <tr><td class="num">40～60</td><td>中性</td><td>中性</td></tr>
+  <tr><td class="num">20～40</td><td>偏安逸</td><td>偏冷</td></tr>
+  <tr><td class="num">0～20</td><td>極度安逸</td><td>冷清</td></tr>
+</table>
+<h3>雙尾警示</h3>
+<p>恐慌刻度 60 以上，且 Call Skew 大於 0：賣權溢價處於高檔之際，深價外買權溢價同步轉正，顯示市場同時為下跌與上漲兩側的尾部風險定價。此標示不具方向意涵，也不代表止跌。</p>
+<h3>微笑曲線</h3>
+<p>五個點為 P10、P25、價平、C25、C10 的 IV 減去價平 IV（價平固定為 0），虛線為近一年的中位數形狀。左側高於虛線越多，賣權溢價越高；右側上揚代表深價外買權需求升溫。</p>
+<h3>推估與破表</h3>
+<p>急跌或急漲時，週選掛牌履約價跟不上指數，最深價外的位置可能無法計算。此時改借用最接近 14 天、可計算之到期日的曲線形狀推估，並標示「推估」；45 天內所有到期日皆無法計算時標示「破表」，該項 PR 以 100 計。</p>
+
+<h2 id="options">選擇權</h2>
+<ul>
+  <li><b>履約價分佈</b>：最近到期合約各履約價的買權、賣權未平倉口數，可切換為單日增減；標示最大未平倉與增量最大的履約價，數字只標示 1,000 口以上。</li>
+  <li><b>外資部位、自營商部位</b>：買權買方、買權賣方、賣權買方、賣權賣方四種部位的未平倉金額（億元）與每日變化。</li>
+</ul>
+
+<h2 id="futures">法人期現</h2>
+<ul>
+  <li><b>總覽</b>：外資期貨、現貨、避險與正 2 ETF 的最新數字。</li>
+  <li><b>外資期貨</b>：外資臺股期貨（大台）未平倉淨口數，可與加權指數疊圖對照。</li>
+  <li><b>正 2 ETF</b>：四檔加權指數正 2 ETF（00631L、00685L、00675L、00663L）持有的臺股期貨口數（不含股票期貨）。</li>
+  <li><b>現貨</b>：三大法人在集中市場的買賣超（億元），外資含外資自營商。</li>
+  <li><b>避險</b>：外資大台淨空單占其台股持股市值的比例；比例越高，以期貨對沖現股的程度越高。另列外資在集中市場的持股市值與占全市場市值的比率。</li>
+</ul>
+
+<h2 id="margin">融資</h2>
+<ul>
+  <li><b>融資 vs 大盤</b>：本波自高點以來，集中市場融資金額減幅與加權指數跌幅的比較。</li>
+  <li><b>歷次回檔</b>：預設自高點下跌 10% 以上起算一波，漲回起跌點即結束（尚未漲回者標示進行中）；也可切換為自高點下跌 5% 起算、自低點反彈 5% 確認反轉。列出各波段低點時，融資金額減幅與加權指數跌幅的倍數。</li>
+  <li><b>個股排行</b>：集中市場個股依融資增減金額（張數增減 × 收盤價）排序。</li>
+</ul>
+
+<h2 id="data">資料來源與更新時間</h2>
+<table>
+  <tr><th>資料</th><th>來源</th><th>更新</th></tr>
+  <tr><td>選擇權三大法人、各履約價未平倉</td><td>臺灣期貨交易所</td><td>交易日約 15:00</td></tr>
+  <tr><td>期貨三大法人、期貨每日行情</td><td>臺灣期貨交易所</td><td>交易日約 15:00</td></tr>
+  <tr><td>夜盤高低（價位梯）</td><td>臺灣期貨交易所</td><td>次一交易日清晨</td></tr>
+  <tr><td>加權指數、三大法人買賣超</td><td>臺灣證券交易所</td><td>交易日約 15:00</td></tr>
+  <tr><td>融資餘額、外資持股、正 2 ETF 期貨部位</td><td>臺灣證券交易所、各 ETF 發行投信</td><td>交易日約 21:30</td></tr>
+</table>
+<a class="cta" href="/">開啟期權玩家</a>
+</main>
+<footer><span>uptronyx.com © <span id="cpYear">2026</span></span><a href="mailto:hi@uptronyx.com">hi@uptronyx.com</a></footer>
+</div>
+<script>
+  (function () { var y = new Date().getFullYear(); document.getElementById("cpYear").textContent = y > 2026 ? "2026-" + y : "2026"; })();
+</script>
+<script defer src="https://api.uptronyx.com/t.js"></script>
+</body>
+</html>
