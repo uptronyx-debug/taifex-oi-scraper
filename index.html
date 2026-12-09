@@ -1908,7 +1908,6 @@ function setFutMode(m) {
   FUT_MODE = m;
   try { localStorage.setItem("futMode", m); } catch (e) {}
   if (FUT_ROWS) renderFutures(FUT_ROWS);
-  if (ETF_ROWS) renderEtfFut();
 }
 try { FUT_MODE = localStorage.getItem("futMode") || "vol"; } catch (e) {}
 
@@ -1949,15 +1948,9 @@ function renderFutures(rows) {
 
   const vDelta = p ? `較前日 ${fmtInt(vol(d, "foreign") - vol(p, "foreign"))}` : "";
   const aDelta = p ? `較前日 ${fmtYi2(val(d, "foreign") - val(p, "foreign"))}` : "";
-  const clickStat = (mode, label, v, text, delta) =>
-    `<div class="stat clickable ${FUT_MODE === mode ? "selected" : ""}" onclick="setFutMode('${mode}')">
-      <div class="stat-label">${label}</div>
-      <div class="stat-value ${signCls(v)}">${text}</div>
-      <div class="stat-delta">${delta}</div></div>`;
-
   const stats = `<div class="stat-grid">
-    ${clickStat("vol", "外資淨未平倉（口）", vol(d, "foreign"), fmtInt(vol(d, "foreign")), vDelta)}
-    ${clickStat("val", "外資淨未平倉（億）", val(d, "foreign"), fmtYi2(val(d, "foreign")), aDelta)}
+    ${statHtml("外資淨未平倉（口）", vol(d, "foreign"), fmtInt(vol(d, "foreign")), vDelta, false)}
+    ${statHtml("外資淨未平倉（億）", val(d, "foreign"), fmtYi2(val(d, "foreign")), aDelta, false)}
     ${monthStat(0, "近月未沖銷")}
     ${monthStat(1, "次月未沖銷")}
   </div>`;
@@ -1991,7 +1984,8 @@ function renderFutures(rows) {
       <span class="legend-item"><span class="swatch" style="border-color:var(--gold)"></span>億（右軸）</span>
     </div>
     ${overlay}
-    <div class="chart-title">每日增減（${unit}）</div>
+    <div class="hedge-head" style="margin:16px 0 4px"><div class="chart-title" style="margin:0">每日增減（${unit}）</div>
+      <div class="seg"><button class="${FUT_MODE === "vol" ? "on" : ""}" onclick="setFutMode('vol')">口</button><button class="${FUT_MODE === "val" ? "on" : ""}" onclick="setFutMode('val')">億</button></div></div>
     ${barChartSvg(changes, per, FUT_MODE === "vol" ? (v => fmtInt(v) + " 口") : (v => fmtYi2(v) + " 億"))}
     <div class="table-scroll"><table class="trend-table">
       <thead><tr><th>日期</th><th>外資淨OI(口)</th><th>增減(口)</th><th class="hide-m">淨金額(億)</th><th>近月(口)</th><th>次月(口)</th></tr></thead>
