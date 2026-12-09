@@ -29,7 +29,7 @@
   try {
     const q = new URLSearchParams(location.search).get("ui");
     if (q === "1" || q === "2") localStorage.setItem("ui", q);
-    if (localStorage.getItem("ui") === "2") document.documentElement.classList.add("ui2");
+    if (localStorage.getItem("ui") !== "1") document.documentElement.classList.add("ui2");
   } catch (e) {}
 </script>
 <style>
@@ -430,27 +430,31 @@
   .settle-bt th:first-child, .settle-bt td:first-child{ text-align:left; }
   .muted{ color:var(--text-muted); }
   .ladder{ font-size:13px; }
-  .lad{ display:grid; grid-template-columns:minmax(130px,auto) 1fr 104px; gap:10px; align-items:center; padding:6px 8px; border-bottom:1px solid var(--divider); }
-  .lad > span:first-child{ display:flex; justify-content:space-between; gap:8px; }
-  .lad em{ font-style:normal; color:var(--text-muted); font-family:'Roboto Mono', monospace; font-size:12px; }
-  .lad > b{ font-family:'Roboto Mono', monospace; text-align:right; display:flex; justify-content:flex-end; gap:8px; }
-  .lad > b em{ min-width:48px; text-align:right; }
+  .lad{ display:grid; grid-template-columns:64px 104px 1fr 128px; gap:10px; align-items:center; padding:6px 8px; border-bottom:1px solid var(--divider); }
+  .lad > b{ font-family:'Roboto Mono', monospace; text-align:right; }
+  .lad > span:nth-child(2){ color:var(--text-muted); font-size:12px; white-space:nowrap; }
+  .lad-r{ font-family:'Roboto Mono', monospace; text-align:right; display:flex; justify-content:flex-end; gap:8px; white-space:nowrap; }
+  .lad em{ font-style:normal; font-family:'Roboto Mono', monospace; font-size:12px; min-width:48px; text-align:right; }
+  .lad.lad-head{ font-size:11px; color:var(--text-muted); border-bottom:1px solid var(--divider); padding-top:0; }
+  .lad.lad-head > span{ font-size:11px; }
+  .lad.lad-head > span:first-child{ text-align:right; }
+  .lad.lad-head > span:last-child{ text-align:right; }
+  .lad.now > span:nth-child(2), .lad.line > span:nth-child(2){ color:inherit; font-size:13px; }
+  .lad.now .lad-r{ color:var(--text-muted); font-weight:500; font-size:12px; }
   .lad-bar{ height:8px; background:transparent; }
   .lad-bar i{ display:block; height:100%; border-radius:4px; }
   .lad.call .lad-bar i{ background:var(--long); }
   .lad.put .lad-bar i{ background:var(--short); }
   .lad.zone{ background:var(--surface-2); }
   .lad.now{ font-weight:700; border-bottom:2px solid var(--text); }
-  .lad.now .lad-bar i{ height:0; border-top:2px dashed var(--text-muted); border-radius:0; margin-top:3px; }
+  .lad.now .lad-bar i{ width:100%; height:0; border-top:2px dashed var(--text-muted); border-radius:0; margin-top:3px; }
   .lad.line{ font-weight:700; }
   .lad.line .lad-bar i{ display:block; width:100%; height:0; border-top:1.5px dashed currentColor; border-radius:0; margin-top:3px; }
   @media (max-width:700px){ #settleBox .stat-grid.three{ grid-template-columns:repeat(3,1fr); } }
   .settle-result{ margin:0 0 12px; padding:8px 2px; border-radius:0; background:transparent; border-top:1px solid var(--divider); border-bottom:1px solid var(--divider); font-size:13px; }
-  .settle-bt tr.main-row td{ background:transparent; font-weight:600; }
   .low-line{ margin:0 0 12px; padding:8px 2px; border-radius:0; background:transparent; border-bottom:1px solid var(--divider); font-size:13px; line-height:1.8; }
   .low-line b{ font-family:'Roboto Mono', monospace; }
-  .lad-foot{ font-size:12px; color:var(--text-muted); padding-top:10px; }
-  @media (max-width:700px){ .lad{ grid-template-columns:118px 1fr 92px; gap:6px; padding:6px 4px; } .lad > b em{ min-width:40px; } }
+  @media (max-width:700px){ .lad{ grid-template-columns:52px 76px 1fr 96px; gap:6px; padding:6px 4px; font-size:12px; } .lad em{ min-width:40px; font-size:11px; } .lad > span:nth-child(2){ font-size:11.5px; } .lad.now > span:nth-child(2), .lad.line > span:nth-child(2){ font-size:12px; } .lad.now .lad-r{ font-size:11px; } }
   .chip{
     display:inline-flex; align-items:center; gap:4px; padding:0; border-radius:0;
     font-family:'Roboto Mono', monospace; font-size:13.5px; line-height:1.4;
@@ -823,6 +827,12 @@
   .card-head:not(:has(+ .sub)){ margin-bottom:12px; }
   .card-note{ font-size:11.5px; color:var(--text-muted); margin-top:10px; line-height:1.6; }
   .warn-text{ color:var(--gold); }
+  /* 結算推估：摘要改為精簡列表 */
+  .kv{ display:grid; grid-template-columns:auto auto 1fr; align-items:baseline; gap:6px 16px; font-size:12px; margin:4px 0 2px; }
+  .kv-k{ color:var(--text-muted); white-space:nowrap; }
+  .kv-v{ font-family:'Roboto Mono', 'Noto Sans TC', monospace; font-size:16px; font-weight:700; white-space:nowrap; }
+  .kv-n{ color:var(--text-muted); font-size:11px; }
+  @media (min-width:701px){ .kv{ grid-template-columns:auto auto 1fr auto auto 1fr; gap:8px 16px; } }
   /* 履約價：最大未平倉小表 */
   .oi-mini{ display:grid; grid-template-columns:auto auto auto; justify-content:start; align-items:baseline; gap:4px 28px; margin:0 0 14px; font-size:12px; }
   .oi-h{ font-size:11px; color:var(--text-muted); }
@@ -930,9 +940,10 @@
   html.ui2 .card .sub, html.ui2 .strike-sub{ margin-bottom:16px; }
 
   /* 關鍵數字：不畫上下線 */
-  html.ui2 .stat-grid{ border:none; padding:2px 0; gap:12px 16px; margin-bottom:8px; }
-  html.ui2 .stat{ padding:4px 2px; }
-  html.ui2 .stat-value{ font-size:22px; }
+  html.ui2 .stat-grid{ border:none; padding:2px 0; gap:10px 16px; margin-bottom:8px; }
+  html.ui2 .stat{ padding:2px; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:6px; }
+  html.ui2 .stat-label{ flex:0 0 100%; }
+  html.ui2 .stat-value{ font-size:19px; line-height:1.25; }
 
   /* 可點選的數字格：有底色＋右上空心點；選中：強調底色＋實心點 */
   html.ui2 .stat.clickable{ position:relative; border:none; background:var(--surface-2); border-radius:12px; padding:10px 14px; }
@@ -1000,13 +1011,14 @@
     html.ui2 #summary, html.ui2 #trend, html.ui2 #strikeSection, html.ui2 .card, html.ui2 .sg-card{
       background:transparent; border:none !important; border-radius:0; padding:10px 0 22px; margin:0;
     }
-    html.ui2 .stat-grid, html.ui2 .etf-sum, html.ui2 .oi-mini{ background:var(--surface); border-radius:14px; padding:12px 14px; }
+    html.ui2 .stat-grid, html.ui2 .etf-sum, html.ui2 .oi-mini, html.ui2 .kv{ background:var(--surface); border-radius:14px; padding:10px 14px; }
+    html.ui2 .stat-grid{ gap:8px 12px; }
     html.ui2 .stat.clickable{ background:var(--surface-2); }
     html.ui2 .trend-grid > .trend-inst + .trend-inst{ margin-top:24px; padding-top:0; }
   }
   @media (max-width:700px){
-    html.ui2 .stat-value{ font-size:19px; }
-    html.ui2 .stat.clickable{ padding:9px 11px; }
+    html.ui2 .stat-value{ font-size:17px; }
+    html.ui2 .stat.clickable{ padding:7px 10px; }
     html.ui2 .stat.clickable::after{ top:11px; right:11px; }
     html.ui2 .trend-table th, html.ui2 .trend-table td{ padding:7px 4px; }
   }
@@ -1054,7 +1066,7 @@
 
   <nav class="tabs">
     <button class="tab active" data-tab="options">選擇權</button>
-    <button class="tab" data-tab="settle">結算前夕</button>
+    <button class="tab" data-tab="settle">結算推估</button>
     <button class="tab" data-tab="sentiment">情緒刻度</button>
     <button class="tab" data-tab="futures">期貨</button>
     <button class="tab" data-tab="spot">現貨</button>
@@ -1185,7 +1197,7 @@ function cardHead(title, date, desc) {
 // 分頁內切換：同一分頁有不同資訊時，一次只顯示一塊（記住上次的選擇）
 const SUBVIEWS = {
   options: [["strike", "履約價分佈"], ["fi", "外資部位"], ["dl", "自營商部位"]],
-  settle: [["chip", "法人籌碼"], ["ladder", "當週撐壓"], ["bt", "回測"]],
+  settle: [["chip", "法人四格"], ["ladder", "當週撐壓"], ["bt", "回測"]],
   futures: [["fut", "外資大台"], ["etf", "正2 ETF"]],
   margin: [["mg", "融資 vs 大盤"], ["top", "個股排行"]],
 };
@@ -1645,8 +1657,6 @@ function netLineSvg(values, labels, fmt, fixedColor, fmtAxis) {
 const SETTLE_MIN_OI = 1500;   // 當週合約只看未平倉 ≥ 1500 口的履約價
 const SETTLE_MIN_AGREE = 3;   // 兩法人同方向 ≥3 格才給方向
 let OPT_ROWS = null, STRIKE_ROWS = null;
-let SETTLE_DETAIL = "main";   // 明細分頁：main＝主策略（週二、週四），或 一／三／五
-function setSettleDetail(k) { SETTLE_DETAIL = k; renderSettle(); }
 const ymd = e => `${e.slice(0, 4)}/${e.slice(4, 6)}/${e.slice(6, 8)}`;
 const WD = d => "日一二三四五六"[new Date(d.replace(/\//g, "-") + "T00:00:00").getDay()];
 
@@ -1757,81 +1767,64 @@ function renderSettle() {
     ...(hi ? [{ p: hi, kind: "hiLine" }, { p: lo, kind: "loLine" }] : []),
   ].sort((a, b) => b.p - a.p || (a.kind === "now" ? -1 : 1));
   const inZone = p => up && dn && p <= up.k + basis && p >= dn.k + basis;
-  const ladder = `<div class="ladder">${lad.map(r => {
-    if (r.kind === "now") return `<div class="lad now${inZone(r.p) ? " zone" : ""}"><span>${spot ? "現貨收盤" : "近月期貨"}<em>${spot && basis ? n0(r.p) : ""}</em></span><span class="lad-bar"><i style="width:100%"></i></span><b>${n0(ref)}</b></div>`;
-    if (r.kind === "hiLine" || r.kind === "loLine") return `<div class="lad line ${r.kind === "hiLine" ? "pos" : "neg"}"><span>${r.kind === "hiLine" ? "空方防線" : "多方防線"}</span><span class="lad-bar"><i></i></span><b>${n0(r.p)}</b></div>`;
+  // 每列：期貨換算價（排序依據）｜履約價或標記｜未平倉量
+  const ladder = `<div class="ladder"><div class="lad lad-head"><span>期貨換算</span><span>履約價</span><span></span><span>未平倉（口）</span></div>${lad.map(r => {
+    if (r.kind === "now") return `<div class="lad now${inZone(r.p) ? " zone" : ""}"><b>${n0(r.p)}</b><span>目前價位</span><span class="lad-bar"><i></i></span><span class="lad-r">${spot ? `加權 ${n0(spot)}` : "近月期貨"}</span></div>`;
+    if (r.kind === "hiLine" || r.kind === "loLine") return `<div class="lad line ${r.kind === "hiLine" ? "pos" : "neg"}"><b>${n0(r.p)}</b><span>${r.kind === "hiLine" ? "空方防線" : "多方防線"}</span><span class="lad-bar"><i></i></span><span class="lad-r"></span></div>`;
     const c = r.c;
-    return `<div class="lad ${r.kind}${inZone(r.p) ? " zone" : ""}"><span>${r.kind === "call" ? "Call" : "Put"} ${n0(c.k)}<em>${n0(r.p)}</em></span>
+    return `<div class="lad ${r.kind}${inZone(r.p) ? " zone" : ""}"><b>${n0(r.p)}</b><span>${r.kind === "call" ? "Call" : "Put"} ${n0(c.k)}</span>
       <span class="lad-bar"><i style="width:${(c.v / maxOI * 100).toFixed(0)}%"></i></span>
-      <b>${c.v.toLocaleString()}<em class="${signCls(c.dv)}">${sg(c.dv.toLocaleString())}</em></b></div>`;
+      <span class="lad-r">${c.v.toLocaleString()}<em class="${signCls(c.dv)}">${sg(c.dv.toLocaleString())}</em></span></div>`;
   }).join("")}</div>`;
 
   // 回測
   const done = hist.filter(h => h.chg !== null);
   const dir = done.filter(h => h.verdict !== "觀望"), hit = dir.filter(h => (h.chg > 0) === (h.verdict === "拉高")).length;
   const allUp = dir.filter(h => h.chg > 0).length, pc = (a, b) => b ? Math.round(a / b * 100) + "%" : "—";
-  // 各星期回測：同一套規則放在每個交易日
-  const wdRow = (wd, label) => {
-    const xs = all.filter(h => h.wd === wd && h.chg !== null && h.gap !== null && h.gap <= 3);
-    const dd = xs.filter(h => h.verdict !== "觀望"), hh = dd.filter(h => (h.chg > 0) === (h.verdict === "拉高")).length;
-    const uu = dd.filter(h => h.chg > 0).length;
-    return `<tr${["二", "四"].includes(wd) ? ' class="main-row"' : ""}><td>${label}</td><td>${xs.length}</td><td>${dd.length}</td><td><b>${pc(hh, dd.length)}</b></td><td>${pc(uu, dd.length)}</td></tr>`;
-  };
-  const wdTable = `<div class="chart-title">各星期回測（同一套規則套在每個交易日）</div>
-    <div class="table-scroll"><table class="trend-table settle-bt"><thead><tr><th>研判日 → 結算</th><th>樣本</th><th>給方向</th><th>命中率</th><th>一律猜拉高</th></tr></thead><tbody>
-    ${wdRow("一", "週一 → 週三")}${wdRow("二", "週二 → 週三（主）")}${wdRow("三", "週三 → 週五")}${wdRow("四", "週四 → 週五（主）")}${wdRow("五", "週五 → 下週三")}
-    </tbody></table></div>`;
-  const DETAIL_TABS = [["main", "主策略"], ["一", "週一→週三"], ["三", "週三→週五"], ["五", "週五→下週三"]];
-  const detailSrc = SETTLE_DETAIL === "main" ? done : all.filter(h => h.wd === SETTLE_DETAIL && h.chg !== null && h.gap !== null && h.gap <= 3);
-  const btRows = detailSrc.slice(-20).reverse().map(h => {
+  const btRows = done.slice(-20).reverse().map(h => {
     const ok = h.verdict === "觀望" ? "" : (h.chg > 0) === (h.verdict === "拉高") ? `<span class="pos">✓</span>` : `<span class="neg">✗</span>`;
     const v = h.verdict === "觀望" ? `<span class="muted">觀望${h.lean !== "觀望" ? `（${h.lean}）` : ""}</span>` : `<b class="${h.verdict === "拉高" ? "pos" : "neg"}">${h.verdict}</b>`;
     return `<tr><td>${h.d.slice(5)}（${h.wd}）→ ${h.ed.slice(2)}（${WD(h.ed)}）</td><td>${v}</td><td>${h.agree}/4</td><td class="${signCls(h.chg)}">${sg(n0(h.chg))}</td><td>${ok}</td></tr>`;
   }).join("");
-  const detailSeg = `<div class="seg">${DETAIL_TABS.map(([k, l]) => `<button class="${SETTLE_DETAIL === k ? "on" : ""}" onclick="setSettleDetail('${k}')">${l}</button>`).join("")}</div>`;
 
   const vCls = cur.verdict === "拉高" ? "pos" : cur.verdict === "壓低" ? "neg" : "";
   // 各來源資料日期不一致時才提示（平常只顯示一個資料日期）
   const stale = [["各履約價", lastDate("txo_strike_oi.csv")], ["加權指數", lastDate("taiex.csv")]]
     .filter(([, x]) => x && x !== cur.d.slice(5));
-  const staleNote = stale.length ? `<span class="warn-text">・${stale.map(([n, x]) => `${n}資料停在 ${x}`).join("、")}</span>` : "";
+  const staleNote = stale.length ? `<span class="warn-text">・${stale.map(([n, x]) => `${n}資料截至 ${x}`).join("、")}</span>` : "";
+  const kvNote = !tgt ? `無 ≥${SETTLE_MIN_OI.toLocaleString()} 口大量區` : cur.verdict === "拉高" ? "上方 Call 大量區" : cur.verdict === "壓低" ? "下方 Put 大量區" : "區間中點";
   box.innerHTML = `<div class="card">
-    ${cardHead("結算前夕", cur.d, `${cur.d.slice(5)}（${WD(cur.d)}）盤後研判 → ${cur.ed.slice(5)}（${WD(cur.ed)}）結算${staleNote}`)}
-    ${cur.eve ? "" : `<div class="settle-result">今天是週${cur.wd}，不在主策略的日子，研判僅供觀察（下方「各星期回測」可比較準確度）</div>`}
+    ${cardHead("結算推估", cur.d, `依 ${cur.d.slice(5)}（${WD(cur.d)}）盤後資料，推估 ${cur.ed.slice(5)}（${WD(cur.ed)}）結算${staleNote}`)}
+    ${cur.eve ? "" : `<div class="settle-result">今日為週${cur.wd}，非主策略研判日（週二、週四），結果僅供參考</div>`}
     ${showLast ? `<div class="settle-result">上次結算 ${lastDone.ed.slice(5)}（${WD(lastDone.ed)}）：研判 <b class="${lastDone.verdict === "拉高" ? "pos" : "neg"}">${lastDone.verdict}</b>・加權指數 <b class="${signCls(lastDone.chg)}">${sg(n0(lastDone.chg))}</b> 點（${n0(tx[lastDone.d])} → ${n0(tx[lastDone.ed])}）・${(lastDone.chg > 0) === (lastDone.verdict === "拉高") ? `<b class="pos">命中 ✓</b>` : `<b class="neg">未中 ✗</b>`}</div>` : ""}
-    <div class="stat-grid">
-      <div class="stat main"><div class="stat-label">可能結算態樣</div><div class="stat-value ${vCls}">${cur.verdict}</div>
-        <div class="stat-delta">${cur.verdict === "觀望" && cur.lean !== "觀望" ? `原始傾向 ${cur.lean}` : "&nbsp;"}</div></div>
-      <div class="stat"><div class="stat-label">法人同向</div><div class="stat-value">${cur.agree} / 4</div>
-        <div class="stat-delta">${cur.agree >= SETTLE_MIN_AGREE ? "信心足夠" : `未達 ${SETTLE_MIN_AGREE} 格`}</div></div>
-      <div class="stat"><div class="stat-label">推估結算點位</div><div class="stat-value">${tgt ? n0(tgt) : "—"}</div>
-        <div class="stat-delta">${!tgt ? `尚無 ≥${SETTLE_MIN_OI.toLocaleString()} 口的大量區` : cur.verdict === "拉高" ? "上方 Call 大量區" : cur.verdict === "壓低" ? "下方 Put 大量區" : "區間中點"}</div></div>
-      <div class="stat"><div class="stat-label">推估區間</div><div class="stat-value" style="font-size:18px">${lo ? `${n0(lo)}–${n0(hi)}` : "—"}</div>
-        <div class="stat-delta">多方防線～空方防線</div></div>
+    <div class="kv">
+      <span class="kv-k">推估結算樣態</span><b class="kv-v ${vCls}">${cur.verdict}</b><span class="kv-n">${cur.verdict === "觀望" && cur.lean !== "觀望" ? `原始傾向 ${cur.lean}` : ""}</span>
+      <span class="kv-k">法人同向</span><b class="kv-v">${cur.agree} / 4</b><span class="kv-n">${cur.agree >= SETTLE_MIN_AGREE ? "達門檻" : `未達 ${SETTLE_MIN_AGREE} 格`}</span>
+      <span class="kv-k">推估結算點位</span><b class="kv-v">${tgt ? n0(tgt) : "—"}</b><span class="kv-n">${kvNote}</span>
+      <span class="kv-k">推估區間</span><b class="kv-v">${lo ? `${n0(lo)}–${n0(hi)}` : "—"}</b><span class="kv-n">${lo ? "多方防線至空方防線" : ""}</span>
     </div>
   </div>
 
   <div class="subnav-wrap">${subNavHtml("settle")}</div>
   <div class="settle-grid">
-    <div class="card" data-sub="chip">${cardHead("法人四格與散戶推估", "", "兩法人同方向的格子，散戶站對面")}${quad}
-      <div class="chart-title">法人選擇權籌碼</div><div class="sub" style="margin-bottom:6px">前一日變化推論價內／價外買賣（不知道時假設都買）</div>${chipTable}</div>
-    <div class="card" data-sub="ladder">${cardHead("當週撐壓", "", `未平倉 ≥${SETTLE_MIN_OI.toLocaleString()} 口、現價 ±5% 內`)}
+    <div class="card" data-sub="chip">${cardHead("法人四格", "", "外資與自營商同向的格位，推估散戶為反向部位")}${quad}
+      <div class="chart-title">法人選擇權籌碼</div><div class="sub" style="margin-bottom:6px">依前一日淨金額與淨口數變化，推論價內、價外買賣</div>${chipTable}
+      <div class="card-note">推論規則：金額與口數同增，價內、價外皆視為買進；同減，皆為賣出；金額減、口數增，為賣價內、買價外；金額增、口數減，為買價內、賣價外。</div></div>
+    <div class="card" data-sub="ladder">${cardHead("當週撐壓", "", `未平倉 ≥${SETTLE_MIN_OI.toLocaleString()} 口的履約價，限現價 ±5% 內`)}
       ${ladder}
-      ${up && dn ? `<div class="lad-foot">防守區間 ${w.toLocaleString()} 點 × 130/500 ＝ 力道 ${f} 點</div>` : ""}
-      <div class="card-note">灰字為換算期貨價${basis ? `（期現價差 ${sg(basis)}）` : ""}・底色為防守區間</div></div>
+      <div class="card-note">價位一律為期貨換算價${basis ? `（履約價 ＋ 期現價差 ${sg(basis)}）` : ""}・底色為防守區間${up && dn ? `・防線為防守區間兩端各外擴 ${f} 點（區間 ${w.toLocaleString()} 點 × 130/500）` : ""}</div></div>
   </div>
 
   <div class="card" data-sub="bt">
-    ${cardHead("回測", "", `主策略：週二看週三、週四看週五・研判 vs 加權指數收盤漲跌・${done[0] ? done[0].ed : ""} 起 ${done.length} 次結算`)}
+    ${cardHead("回測", "", `主策略：週二推估週三、週四推估週五結算，以加權指數收盤漲跌驗證・${done[0] ? done[0].ed : ""} 起共 ${done.length} 次`)}
     <div class="stat-grid three">
       <div class="stat main"><div class="stat-label">命中率</div><div class="stat-value">${pc(hit, dir.length)}</div><div class="stat-delta">${hit} / ${dir.length} 次</div></div>
-      <div class="stat"><div class="stat-label">一律猜拉高</div><div class="stat-value">${pc(allUp, dir.length)}</div><div class="stat-delta">同一批日子對照</div></div>
-      <div class="stat"><div class="stat-label">給出方向</div><div class="stat-value">${pc(dir.length, done.length)}</div><div class="stat-delta">其餘觀望</div></div>
+      <div class="stat"><div class="stat-label">基準：一律拉高</div><div class="stat-value">${pc(allUp, dir.length)}</div><div class="stat-delta">同期對照</div></div>
+      <div class="stat"><div class="stat-label">有方向比率</div><div class="stat-value">${pc(dir.length, done.length)}</div><div class="stat-delta">其餘為觀望</div></div>
     </div>
-    ${wdTable}
-    <div class="hedge-head" style="margin:16px 0 6px"><div class="chart-title" style="margin:0">明細（近 20 次）</div>${detailSeg}</div>
+    <div class="chart-title">明細（近 20 次）</div>
     <div class="table-scroll"><table class="trend-table settle-bt"><thead><tr><th>研判日 → 結算日</th><th>研判</th><th>同向</th><th>指數漲跌</th><th></th></tr></thead><tbody>${btRows}</tbody></table></div>
-    <div class="note">研判：法人同向 ≥3 格才給「拉高／壓低」；不到 3 格為「觀望」，括號內是不看門檻時的原始傾向（僅供參考），沒有括號表示多空票數打平。點位以加權指數收盤推估，加期現價差換算成期貨價；過去結算約六成落在推估區間內，點位只當參考。法人部位為全部到期日合計。</div>
+    <div class="card-note">法人同向達 3 格以上才判定拉高或壓低，未達者列為觀望，括號內為不設門檻時的原始傾向；無括號表示多空票數相同。推估點位以加權指數收盤為基準，加計期現價差換算為期貨價；歷史結算約六成落在推估區間內。法人部位為全部到期月份合計。</div>
   </div>`;
 }
 
@@ -1858,7 +1851,7 @@ const periodSeg = k => `<div class="seg">${PERIODS.map(([n, l]) => `<button clas
 // 圖表標題＋時段按鈕；資料不足所選時段時註明起始日
 const periodHead = (title, k, labels) => {
   const short = isShort(labels, k);
-  return `<div class="hedge-head" style="margin:16px 0 4px"><div class="chart-title" style="margin:0">${title}・${short ? `${labels[0]} 起（資料只到這裡）` : `近 ${labels.length} 日`}</div>${periodSeg(k)}</div>`;
+  return `<div class="hedge-head" style="margin:16px 0 4px"><div class="chart-title" style="margin:0">${title}・${short ? `${labels[0]} 起（資料起點）` : `近 ${labels.length} 日`}</div>${periodSeg(k)}</div>`;
 };
 // 加權指數收盤：taiex.csv（長期歷史）＋ margin.csv（每日更新）
 function taiexMap() {
@@ -2005,7 +1998,7 @@ function renderEtfFut() {
   const totalChart = lastFull.length >= 2
     ? `<div class="chart-title">四檔合計（口）</div>
        ${netLineSvg(lastFull.map(total), lastFull, v => fmtInt(v).replace("+", "") + " 口", "var(--long)", v => Math.round(v).toLocaleString())}`
-    : `<div class="note" style="margin:10px 0">合計從 ${(full[0] || d).slice(5)} 起每天累積（元大、富邦、國泰只公布最新一天，群益已補歷史）</div>`;
+    : `<div class="note" style="margin:10px 0">合計自 ${(full[0] || d).slice(5)} 起逐日累積（元大、富邦、國泰僅公布當日持股，群益已補齊歷史）</div>`;
   const last = inPeriod(dates, "etf");
   const perChart = `${periodHead("各檔口數", "etf", last)}
     ${multiLineSvg(ETF_LIST.map(e => ({ name: e.code, color: e.color, values: last.map(x => by[x][e.code] ?? null) })), last, v => Math.round(v).toLocaleString() + " 口")}`;
@@ -2242,7 +2235,7 @@ function swingPanel(rows) {
       <thead><tr><th>高點→低點</th><th class="hide-m">天數</th><th>指數</th><th>金額</th><th>張數</th>${rec ? '<th class="hide-m">漲回前高</th>' : ""}<th>倍數</th></tr></thead>
       <tbody>${tr}</tbody>
     </table></div>
-    <div class="swing-note">即時計算。${rec ? "從高點跌 ≥10% 才算一波；漲回起跌點才算結束，未漲回的標「進行中」。" : "進行中的那波算到最新一天；要從低點漲回 5% 才確認反轉。"}</div>
+    <div class="swing-note">依最新資料計算。${rec ? "自高點下跌 ≥10% 起算一波，漲回起跌點即結束，尚未漲回者標示「進行中」。" : "進行中的波段統計至最新交易日；自低點反彈 5% 始確認反轉。"}</div>
   </div>`;
 }
 
@@ -2286,7 +2279,7 @@ function renderMargin() {
     const bounce = last.taiex / lowRow.taiex - 1, bAmt = last.amt / lowRow.amt - 1;
     lowLine = `<div class="low-line">
       <div><span class="muted">低點 ${lowRow.date.slice(2)}</span>　指數 <b class="${signCls(li)}">${pct(li)}</b>・融資金額 <b class="${signCls(la)}">${pct(la)}</b>・融資張數 <b class="${signCls(ll)}">${pct(ll)}</b>・減幅÷跌幅 <b>${(la / li).toFixed(2)} 倍</b></div>
-      <div><span class="muted">${lowRow === last ? "最新一天就是低點" : `低點後至 ${last.date.slice(2)}`}</span>${lowRow === last ? "" : `　指數 <b class="${signCls(bounce)}">${pct(bounce)}</b>・融資金額 <b class="${signCls(bAmt)}">${pct(bAmt)}</b>${bounce > 0 ? (bAmt < 0 ? "（指數反彈、融資續減）" : "（指數反彈、融資回補）") : ""}`}</div>
+      <div><span class="muted">${lowRow === last ? "最新交易日即為低點" : `低點後至 ${last.date.slice(2)}`}</span>${lowRow === last ? "" : `　指數 <b class="${signCls(bounce)}">${pct(bounce)}</b>・融資金額 <b class="${signCls(bAmt)}">${pct(bAmt)}</b>${bounce > 0 ? (bAmt < 0 ? "（指數反彈、融資續減）" : "（指數反彈、融資回補）") : ""}`}</div>
     </div>`;
   }
 
@@ -2343,14 +2336,14 @@ function renderMargin() {
     const w = di < 0 && da > 0;
     const fromIdx = r.date >= anchor.date ? pct(r.taiex / anchor.taiex - 1) : "—";
     const fromAmt = r.date >= anchor.date ? pct(r.amt / anchor.amt - 1) : "—";
-    return `<tr${w ? ' class="warn-row"' : ""}><td>${r.date.slice(5)}${w ? ' <span class="warn-tag">接刀</span>' : ""}</td>
+    return `<tr${w ? ' class="warn-row"' : ""}><td>${r.date.slice(5)}${w ? ' <span class="warn-tag">融資逆增</span>' : ""}</td>
       <td class="hide-m">${r.taiex.toLocaleString()}</td><td class="${signCls(di)}">${pct(di)}</td>
       <td class="hide-m">${r.amt.toFixed(1)}</td><td class="${signCls(da)}">${(da > 0 ? "+" : "") + da.toFixed(1)}</td>
       <td class="${signCls(da)}">${pct(r.amt / p.amt - 1)}</td><td class="hide-m">${fromIdx}</td><td class="hide-m">${fromAmt}</td></tr>`;
   }).reverse().join("");
 
   box.innerHTML = `<div class="card">
-    ${cardHead("融資 vs 大盤", latest.date, "集中市場・倍數 ≥ 1 代表融資退得比指數多")}
+    ${cardHead("融資 vs 大盤", latest.date, "集中市場・倍數 ≥ 1 表示融資減幅大於指數跌幅")}
     ${picker}
     ${stats}
     ${SHOW_SWINGS ? swingPanel(rows) : ""}
@@ -2362,7 +2355,7 @@ function renderMargin() {
     </div>
     ${lineChart}
     ${periodHead("每日對照（%）", "mdaily", daily.map(d => d.date))}
-    <div class="chart-title chart-title-row" style="margin-top:0"><span></span><span>近 5 日指數跌融資增 <b style="color:${warnCount ? "var(--gold)" : "var(--text-muted)"}">${warnCount} 天</b></span></div>
+    <div class="chart-title chart-title-row" style="margin-top:0"><span></span><span>近 5 日指數下跌、融資增加：<b style="color:${warnCount ? "var(--gold)" : "var(--text-muted)"}">${warnCount} 天</b></span></div>
     <div class="trend-legend">
       <span class="legend-item"><span class="sq" style="background:var(--text-muted)"></span>指數</span>
       <span class="legend-item"><span class="sq" style="background:var(--margin)"></span>融資金額</span>
@@ -2405,8 +2398,8 @@ function renderMarginTop() {
       <table class="trend-table top-table"><thead><tr><th></th><th>個股</th><th>金額(億)</th><th class="hide-m">張數</th></tr></thead><tbody>${list(side)}</tbody></table></div>`;
     const etfIn = rowsAll.filter(r => r.date === d && r.scope === "all" && r.code.startsWith("00"));
     const etfNote = MTOP_SCOPE === "all"
-      ? (etfIn.length ? `<span class="etf-note">含 ETF：${etfIn.map(r => r.name).join("、")}</span>` : `<span class="etf-note">當日前 5 名沒有 ETF，與「只看個股」相同</span>`)
-      : (etfIn.length ? `<span class="etf-note">已排除：${etfIn.map(r => r.name).join("、")}</span>` : `<span class="etf-note">當日前 5 名沒有 ETF，與「含 ETF」相同</span>`);
+      ? (etfIn.length ? `<span class="etf-note">含 ETF：${etfIn.map(r => r.name).join("、")}</span>` : `<span class="etf-note">當日前 5 名無 ETF，結果與「僅個股」相同</span>`)
+      : (etfIn.length ? `<span class="etf-note">已排除：${etfIn.map(r => r.name).join("、")}</span>` : `<span class="etf-note">當日前 5 名無 ETF，結果與「含 ETF」相同</span>`);
     body = `<div class="day-total">${dayTotal === null ? "" : `當日全市場融資 <b class="${signCls(dayTotal)}">${(dayTotal > 0 ? "+" : "") + dayTotal.toFixed(1)} 億</b>`}${etfNote}</div>
       <div class="top-grid">${tbl("資增前 5", "inc")}${tbl("資減前 5", "dec")}</div>`;
   } else {
@@ -2438,7 +2431,7 @@ function renderMarginTop() {
       </div>
       <div class="seg">
         <button class="${MTOP_SCOPE === "all" ? "on" : ""}" onclick="setMtopScope('all')">含 ETF</button>
-        <button class="${MTOP_SCOPE === "stock" ? "on" : ""}" onclick="setMtopScope('stock')">只看個股</button>
+        <button class="${MTOP_SCOPE === "stock" ? "on" : ""}" onclick="setMtopScope('stock')">僅個股</button>
       </div>
     </div>
     ${body}
@@ -2535,11 +2528,11 @@ function hedgePanel(data) {
       <span class="legend-item"><span class="swatch" style="border-color:var(--text-muted)"></span>加權指數</span>
     </div>
     ${dualLineSvg(hs.map(v => v * 100), idxArr, per.map(r => r.date), v => v.toFixed(2) + "%", v => Math.round(v).toLocaleString(), "var(--gold)", "var(--text-muted)", "避險比例", "加權指數")}
-    <div class="chart-title">依避險比例高低分五組：之後的加權指數平均報酬</div>
+    <div class="chart-title">依避險比例高低分為五組，其後加權指數的平均報酬</div>
     <div class="table-scroll"><table class="trend-table">
       <thead><tr><th>避險比例</th><th>區間</th><th class="hide-m">天數</th><th>之後 5 日</th><th>之後 20 日</th></tr></thead>
       <tbody>${gtr}</tbody></table></div>
-    <div class="swing-note">${per[0].date} 起共 ${per.length} 個交易日${isShort(per.map(r => r.date), "hedge") ? "（歷史資料只到這裡）" : ""}。相關係數接近 −1 代表指數越低、避險比例越高；分組報酬只是過去統計，最近的日子還沒有「之後 20 日」資料。</div>
+    <div class="swing-note">${per[0].date} 起共 ${per.length} 個交易日${isShort(per.map(r => r.date), "hedge") ? "（歷史資料起點）" : ""}。相關係數接近 −1 表示指數越低、避險比例越高；分組報酬為歷史統計，近期交易日尚無「之後 20 日」資料。</div>
   </div>`;
 }
 
@@ -2687,7 +2680,7 @@ function renderSentimentTop(r) {
       : pr <= 10 ? ["極低", cols[1], true] : pr <= 20 ? ["偏低", cols[1], true]
       : ["正常", "var(--text-muted)", false];
     const pill = lv ? `<span class="sg-lv" style="color:${lv[1]};font-weight:${lv[2] ? 700 : 500}">${lv[0]}</span>` : "";
-    const tip = (pr != null ? `PR ${pr}：比近一年 ${pr}% 的交易日高；` : "") + "兩道細線＝PR 20／80（偏低／偏高門檻）";
+    const tip = (pr != null ? `PR ${pr}：高於近一年 ${pr}% 的交易日；` : "") + "細線為 PR 20／80（偏低／偏高門檻）";
     const fill = lv ? `<i style="width:${Math.max(0, Math.min(100, pr))}%;background:${lv[1]}"></i>` : "";
     return `<div class="sg-kpi">
     <div class="k-top"><span class="l">${lbl}<span class="t-d">${tag || ""}</span></span>${pill}</div>
@@ -2941,7 +2934,7 @@ function renderSgCharts() {
     return d;
   };
 
-  const titleIdx = `<div class="sg-ch-title">加權指數（<span class="sg-mk-monkey">猴</span>＝雙尾警示；<span class="sg-mk-sq hot" aria-hidden="true"></span><span class="sg-mk-sq put" aria-hidden="true"></span>推估／破表連續出現只標第一天）</div>`;
+  const titleIdx = `<div class="sg-ch-title">加權指數（<span class="sg-mk-monkey">猴</span>＝雙尾警示；<span class="sg-mk-sq hot" aria-hidden="true"></span><span class="sg-mk-sq put" aria-hidden="true"></span>推估／破表連續出現僅標示首日）</div>`;
 
   const h1 = isMob ? 78 : 132, p1T = isMob ? 11 : 15, p1B = isMob ? 9 : 11, plotH1 = h1 - p1T - p1B;
   const T1 = niceTicks(Math.min(...cs), Math.max(...cs), 4);
@@ -3044,7 +3037,7 @@ function sgHelpHtml() {
   <table>
     <thead><tr><th>項目</th><th>說明</th></tr></thead>
     <tbody>
-      <tr><td>來源</td><td>期交所臺指選擇權每日交易行情（一般交易時段）；該到期合約總未平倉不到 1,000 口的不用（剛掛牌、幾乎沒成交的週選，結算價是理論值）</td></tr>
+      <tr><td>來源</td><td>期交所臺指選擇權每日交易行情（一般交易時段）；該到期合約總未平倉未達 1,000 口者不採用（新掛牌或成交稀少的週選，結算價多為理論值）</td></tr>
       <tr><td>價格</td><td>最後買賣價價差合理（≤ 中價 25% 或 ≤ 2 點）時採買賣中價，否則採結算價</td></tr>
       <tr><td>標的價 F</td><td>以買賣權平價反推：取買權、賣權價格最接近的 3 個履約價，各算 F = K + e<sup>rT</sup>(C − P)，取中位數</td></tr>
       <tr><td>剩餘時間 T</td><td>至到期日的日曆天數 ÷ 365；剩餘不足 1.5 天的到期不採用</td></tr>
