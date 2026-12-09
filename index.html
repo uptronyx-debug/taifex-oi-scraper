@@ -20,10 +20,25 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=6">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
 <meta name="theme-color" content="#1C1A17">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="期權玩家">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;600&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script>
+  // 不計入自己的瀏覽：開一次 ?notrack=1（本站記在 localStorage，另寫 .uptronyx.com 網域 Cookie 讓各子網域的 t.js 都略過）；?notrack=0 取消
+  try {
+    const nt = new URLSearchParams(location.search).get("notrack");
+    if (nt === "1") {
+      localStorage.setItem("ux_no_track", "1");
+      document.cookie = "ux_is_admin=1; domain=.uptronyx.com; path=/; max-age=315360000; secure; samesite=lax";
+    } else if (nt === "0") {
+      localStorage.removeItem("ux_no_track");
+      document.cookie = "ux_is_admin=; domain=.uptronyx.com; path=/; max-age=0; secure; samesite=lax";
+    }
+  } catch (e) {}
   try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   // 介面版本：?ui=2 預覽新版（記在 localStorage），?ui=1 切回
   try {
@@ -532,6 +547,35 @@
   .seg{ display:inline-flex; border:1px solid var(--divider-strong); border-radius:8px; padding:2px; gap:2px; }
   .seg button{ background:none; border:none; color:var(--text-muted); padding:4px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-family:inherit; }
   .seg button.on{ background:var(--accent); color:var(--on-accent); font-weight:600; }
+  /* 分享鈕（卡片標題列右側）與複製提示 */
+  .share-btn{ display:inline-flex; align-items:center; gap:5px; margin-left:10px; padding:4px 11px 4px 8px; align-self:center;
+    border:1px solid var(--accent-border, var(--divider)); border-radius:999px; background:transparent; color:var(--text);
+    font:inherit; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .share-btn svg{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .card-head .card-date + .share-btn{ margin-left:10px; }
+  .card-head h2 + .share-btn{ margin-left:auto; }
+  .share-toast{ position:fixed; z-index:970; left:50%; bottom:calc(110px + env(safe-area-inset-bottom, 0px)); transform:translate(-50%, 10px);
+    padding:8px 16px; border-radius:999px; background:var(--text); color:var(--bg); font-size:13px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; }
+  .share-toast.on{ opacity:1; transform:translate(-50%, 0); }
+  @media (min-width:1025px){ .share-toast{ bottom:40px; } }
+  /* 加到主畫面的固定入口（頁尾；只在手機瀏覽器、尚未加入時顯示，由 a2hs.js 控制） */
+  .foot-a2hs{ display:inline-flex; align-items:center; gap:6px; align-self:flex-start; margin:10px 0 2px; padding:6px 14px 6px 10px;
+    border:1px solid var(--accent-border, var(--divider)); border-radius:999px; background:transparent; color:var(--text);
+    font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  .foot-a2hs[hidden]{ display:none; }
+  .foot-a2hs svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  /* 圖表浮水印：截圖時帶著網址；用實心淡色，不用透明度 */
+  :root{ --wm-c:color-mix(in srgb, var(--text) 26%, var(--bg)); }
+  /* 圖表：放在繪圖區中央、線條下方；表格類（履約價分佈、價位梯）放右下角 */
+  .chartbox::after, .sg-sync-charts::after, .wm-box::after, .strike-chart::after, .pl::after{
+    content:"options.uptronyx.com"; position:absolute; z-index:0; pointer-events:none;
+    font:500 11px/1 'Roboto Mono', monospace; letter-spacing:.03em; color:var(--wm-c); white-space:nowrap; }
+  .chartbox::after, .wm-box::after{ left:50%; top:44%; transform:translate(-50%,-50%); }
+  .sg-sync-charts::after{ left:50%; top:24%; transform:translate(-50%,-50%); }
+  .chartbox > svg, .wm-box > svg, .sg-sync-charts svg{ position:relative; z-index:1; }
+  .wm-box{ position:relative; }
+  .strike-chart, .pl{ position:relative; padding-bottom:16px; }
+  .strike-chart::after, .pl::after{ bottom:2px; right:0; font-size:10px; }
   .chartbox{ position:relative; touch-action:pan-x pan-y; cursor:crosshair; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .chartbox .tip{ display:none; position:absolute; top:-4px; z-index:5; pointer-events:none; white-space:nowrap;
     background:color-mix(in srgb, var(--surface-2) 72%, transparent); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
@@ -1259,6 +1303,7 @@ const stickTop = () => parseFloat(getComputedStyle(document.documentElement).get
     <details class="foot-src"><summary>資料來源</summary><div id="srcNote"></div></details>
     <div class="foot-meta"><span id="updateNote"></span><span id="lastChecked"></span></div>
     <div class="foot-meta" id="visitRow" style="display:none;">瀏覽 <span id="visitCount"></span> 次</div>
+    <button type="button" class="foot-a2hs" data-a2hs hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg>加到主畫面</button>
     <div class="foot-copy"><span>uptronyx.com © <span id="cpYear">2026</span></span><a href="mailto:hi@uptronyx.com">hi@uptronyx.com</a></div>
   </footer>
 
@@ -1334,9 +1379,48 @@ function lampRowHtml(litKey) {
 
 // 卡片標題列：標題在左、資料日期固定在右；下一行只放一句說明
 const fmtDay = d => d ? String(d).replace(/-/g, "/") : "";
-function cardHead(title, date, desc) {
-  return `<div class="card-head"><h2>${title}</h2>${date ? `<span class="card-date">資料日期 ${fmtDay(date)}</span>` : ""}</div>${desc ? `<div class="sub">${desc}</div>` : ""}`;
+function cardHead(title, date, desc, share) {
+  return `<div class="card-head"><h2>${title}</h2>${date ? `<span class="card-date">資料日期 ${fmtDay(date)}</span>` : ""}${share ? shareBtn(share) : ""}</div>${desc ? `<div class="sub">${desc}</div>` : ""}`;
 }
+// ================= 分享 =================
+// 分享連結：/s/日期（盤後自動產生當天的預覽圖，LINE 等貼上會顯示）；尚未產生時改用首頁連結
+const SHARE_IC = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg>`;
+const shareBtn = tab => `<button type="button" class="share-btn" data-share="${tab}" aria-label="分享">${SHARE_IC}<span>分享</span></button>`;
+function shareData() {
+  const S = window.SHARE_SETTLE || null;
+  const rows = SKEW_DATA && SKEW_DATA.rows, r = rows && rows[rows.length - 1];
+  const tx = typeof taiexMap === "function" ? taiexMap() : {}, td = Object.keys(tx).sort(), t1 = td[td.length - 1], t0 = td[td.length - 2];
+  return {
+    settle: S,
+    sg: r ? { d: r.d, score: r.score, fomo: r.fomo, zone: sgZoneOf(r.score), fzone: sgFzoneOf(r.fomo) } : null,
+    taiex: t1 ? { d: t1, c: tx[t1], chg: t0 ? tx[t1] - tx[t0] : null } : null,
+    pl: PL_DATA ? { D: PL_DATA.D, C: PL_DATA.C, em: PL_DATA.em } : null,
+  };
+}
+function shareTitle(x) {
+  const S = x.settle, g = x.sg, md = d => d.slice(5).replace(/-/g, "/");
+  const a = S ? `${md(S.ed)}（${WD(S.ed)}）結算推估：${S.verdict}` : "期權玩家";
+  return g ? `${a}｜恐慌 ${g.score}，FOMO ${g.fomo}` : a;
+}
+function shareToast(msg) {
+  let t = document.getElementById("shareToast");
+  if (!t) { t = document.createElement("div"); t.id = "shareToast"; t.className = "share-toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2200);
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest && e.target.closest(".share-btn");
+  if (!b) return;
+  const x = shareData(), tab = b.dataset.share, S = x.settle;
+  const key = S ? S.d.replace(/\//g, "") : "";
+  let url = `https://options.uptronyx.com/?ref=share#${tab}`;
+  if (key) {
+    try { const r = await fetch(`/s/${key}.html`, { method: "HEAD", cache: "no-store" }); if (r.ok) url = `https://options.uptronyx.com/s/${key}${tab !== "settle" ? "?t=" + tab : ""}`; } catch (err) {}
+  }
+  const title = shareTitle(x);
+  if (navigator.share) { try { await navigator.share({ title, text: title, url }); } catch (err) {} return; }
+  try { await navigator.clipboard.writeText(`${title}\n${url}`); shareToast("已複製連結"); } catch (err) { prompt("複製以下連結", url); }
+});
 // 分頁內切換：同一分頁有不同資訊時，一次只顯示一塊（記住上次的選擇）
 const SUBVIEWS = {
   options: [["strike", "履約價分佈"], ["fi", "外資部位"], ["dl", "自營商部位"]],
@@ -2032,9 +2116,11 @@ function renderSettle() {
   const stale = [["各履約價", lastDate("txo_strike_recent.csv")], ["加權指數", lastDate("taiex.csv")]]
     .filter(([, x]) => x && x !== cur.d.slice(5));
   const staleNote = stale.length ? `<span class="warn-text">（${stale.map(([n, x]) => `${n}資料截至 ${x}`).join("、")}）</span>` : "";
+  window.SHARE_SETTLE = { d: cur.d, ed: cur.ed, eve: cur.eve, verdict: cur.verdict, lean: cur.lean, agree: cur.agree,
+    tgt: tgt ? Math.round(tgt) : null, lo: lo ? Math.round(lo) : null, hi: hi ? Math.round(hi) : null, hit, dirN: dir.length };
   const kvNote = !tgt ? `無 ≥${SETTLE_MIN_OI.toLocaleString()} 口大量區` : cur.verdict === "拉高" ? "上方 Call 大量區" : cur.verdict === "壓低" ? "下方 Put 大量區" : "區間中點";
   box.innerHTML = `<div class="card">
-    ${cardHead("結算推估", cur.d, `依 ${cur.d.slice(5)}（${WD(cur.d)}）盤後資料，推估 ${cur.ed.slice(5)}（${WD(cur.ed)}）結算${staleNote}`)}
+    ${cardHead("結算推估", cur.d, `依 ${cur.d.slice(5)}（${WD(cur.d)}）盤後資料，推估 ${cur.ed.slice(5)}（${WD(cur.ed)}）結算${staleNote}`, "settle")}
     ${cur.eve ? "" : `<div class="settle-result">今日為週${cur.wd}，非主策略研判日（週二、週四），結果僅供參考</div>`}
     ${showLast ? `<div class="settle-result">上次結算 ${lastDone.ed.slice(5)}（${WD(lastDone.ed)}）：研判 <b class="${lastDone.verdict === "拉高" ? "pos" : "neg"}">${lastDone.verdict}</b>，加權指數 <b class="${signCls(lastDone.chg)}">${sg(n0(lastDone.chg))}</b> 點（${n0(tx[lastDone.d])} → ${n0(tx[lastDone.ed])}），${(lastDone.chg > 0) === (lastDone.verdict === "拉高") ? `<b class="pos">命中 ✓</b>` : `<b class="neg">未中 ✗</b>`}</div>` : ""}
     <div class="kv">
@@ -3410,7 +3496,7 @@ function renderSentiment() {
   const asof = SKEW_DATA.asof || SKEW_DATA.rows[SKEW_DATA.rows.length - 1].d;
 
   box.innerHTML = `
-    <div class="sg-title">${cardHead("情緒刻度", asof, "")}</div>
+    <div class="sg-title">${cardHead("情緒刻度", asof, "", "sentiment")}</div>
     <div class="sg-card sg-cockpit">
       <div class="sg-head-gauges" id="sgHeadGauges"></div>
       <div class="sg-kpis-wrap" id="sgKpisWrap"></div>
@@ -3428,7 +3514,7 @@ function renderSentiment() {
             <h3>微笑曲線（相對價平）</h3>
             <div class="muted" id="sgSmileDay"></div>
           </div>
-          <svg id="sgSmile" viewBox="0 0 300 200" style="width:100%;max-width:340px;height:auto;display:block;margin:0 auto"></svg>
+          <div class="wm-box" style="max-width:340px;margin:0 auto"><svg id="sgSmile" viewBox="0 0 300 200" style="width:100%;height:auto;display:block"></svg></div>
           <div class="sg-legend" style="margin-top:2px">
             <span class="legend-item"><span class="swatch" style="border-color:var(--margin)"></span>所選日期</span>
             <span class="legend-item"><span class="swatch dash" style="border-color:var(--text-muted)"></span>當時近一年中位數</span>
@@ -3633,7 +3719,8 @@ let tabNavTarget = null, tabScrollEndTimer = null, tabInkRaf = 0;
 function renderFootNote(name) {
   const info = TAB_INFO[name || CUR_TAB]; if (!info) return;
   document.getElementById("srcNote").innerHTML = info.src.map(k => { const [f, n, u] = SRC[k]; const d = lastDate(f);
-    return `<a href="${u}" target="_blank" rel="noopener">${n}</a>`; }).join("");
+    return `<a href="${u}" target="_blank" rel="noopener">${n}</a>`; }).join("")
+    + `<a href="/guide#${({ settle: "settle", sentiment: "sentiment", options: "options", futures: "futures", margin: "margin" })[name || CUR_TAB] || "settle"}">計算方式（指標說明）</a>`;
   document.getElementById("updateNote").textContent = "更新：" + info.note;
 }
 function placeFooter(name) {
@@ -3749,6 +3836,8 @@ function setTheme(t) {
   btn.dataset.on = t;
   btn.setAttribute("aria-pressed", t === "light" ? "true" : "false");
   try { localStorage.setItem("theme", t); } catch (e) {}
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.content = t === "light" ? "#F3EEE3" : "#1C1A17";
   if (typeof syncTabInk === "function") syncTabInk();
 }
 document.getElementById("themeToggle").addEventListener("click", () =>
@@ -3775,9 +3864,9 @@ window.addEventListener("hashchange", () => {
 (function visits() {
   const NS = "uptronyx-taifex", KEY = "visits";
   const today = new Date().toLocaleDateString("zh-TW");
-  let seen = null;
-  try { seen = localStorage.getItem("visitDay"); } catch (e) {}
-  const url = `https://abacus.jasoncameron.dev/${seen === today ? "get" : "hit"}/${NS}/${KEY}`;
+  let seen = null, self = false;
+  try { seen = localStorage.getItem("visitDay"); self = localStorage.getItem("ux_no_track") === "1" || /(^|; )ux_is_admin=1/.test(document.cookie); } catch (e) {}
+  const url = `https://abacus.jasoncameron.dev/${seen === today || self ? "get" : "hit"}/${NS}/${KEY}`;
   fetch(url).then(r => r.ok ? r.json() : Promise.reject())
     .then(j => {
       if (typeof j.value !== "number") return;
@@ -3815,5 +3904,6 @@ window.addEventListener("hashchange", () => {
 })();
 </script>
 <script defer src="https://api.uptronyx.com/t.js"></script>
+<script defer src="/a2hs.js?v=1" data-name="期權玩家" data-icon="/apple-touch-icon.png?v=6" data-bottom="92"></script>
 </body>
 </html>
