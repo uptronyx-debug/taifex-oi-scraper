@@ -2138,7 +2138,7 @@ function renderSpot(rows) {
   box.innerHTML = `<div class="card">
     ${cardHead("三大法人現貨買賣超", t.date, "集中市場，單位億元；外資含外資自營商")}
     ${stats}
-    ${periodHead(`${names[k]}買賣超（億）`, "spot", last20.map(r => r.date))}
+    ${periodHead(`${names[k]}買賣超`, "spot", last20.map(r => r.date))}
     <div class="hedge-head" style="margin:0 0 6px">
       <div class="seg">${Object.entries(names).map(([v, l]) => `<button class="${k === v ? "on" : ""}" onclick="setSpotInv('${v}')">${l}</button>`).join("")}</div>
       <span class="spot-sum">近 5 日 <b class="${signCls(sum5)}">${fmtYi2(sum5)}</b>　期間累計 <b class="${signCls(sum20)}">${fmtYi2(sum20)}</b></span>
