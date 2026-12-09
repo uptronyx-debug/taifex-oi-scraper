@@ -533,7 +533,7 @@
   .seg{ display:inline-flex; border:1px solid var(--divider-strong); border-radius:8px; padding:2px; gap:2px; }
   .seg button{ background:none; border:none; color:var(--text-muted); padding:4px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-family:inherit; }
   .seg button.on{ background:var(--accent); color:var(--on-accent); font-weight:600; }
-  .chartbox{ position:relative; touch-action:pan-x pan-y; cursor:crosshair; }
+  .chartbox{ position:relative; touch-action:pan-x pan-y; cursor:crosshair; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .chartbox .tip{ display:none; position:absolute; top:-4px; z-index:5; pointer-events:none; white-space:nowrap;
     background:color-mix(in srgb, var(--surface-2) 72%, transparent); -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
     border:1px solid var(--accent-border); border-radius:6px; padding:5px 8px;
@@ -1100,14 +1100,12 @@
     .tabs{ margin:0 -14px; padding:6px 2px calc(6px + env(safe-area-inset-bottom, 0px)); }
     .tab{ flex:1 1 0; font-size:11px; padding:4px 0 2px; min-height:52px; }
   }
-  /* 玩波動（手機）：「讀數／走勢」小分頁；電腦版維持一頁 */
-  @media (min-width:861px){ #panel-sentiment .subnav-wrap{ display:none; } }
+  /* 玩波動（手機）：刻度 → 走勢圖 → 六個指標 → 微笑曲線，長按走勢圖時上下的數字都看得到 */
   @media (max-width:860px){
-    .tab-panel[data-view="read"] [data-sub]:not([data-sub~="read"]),
-    .tab-panel[data-view="trend"] [data-sub]:not([data-sub~="trend"]){ display:none !important; }
-    .tab-panel[data-view="read"] .sg-kpis-wrap{ order:2; }
-    .tab-panel[data-view="read"] .sg-main{ order:3; }
-    .tab-panel[data-view="trend"] .sg-main{ order:2; border-top:none; }
+    .sg-main, html.ui2 .sg-main{ display:contents; }
+    .sg-charts-col{ order:2; margin-top:6px; }
+    .sg-kpis-wrap, html.ui2 .sg-kpis-wrap{ order:3; margin-top:6px; padding-top:6px; }
+    .sg-smile-col, html.ui2 .sg-smile-col{ order:4; margin-top:12px; }
     /* 恐慌／FOMO 開關縮成圖例：點一下隱藏或顯示該線 */
     html.ui2 .sg-chip-btn, .sg-chip-btn, .sg-chip-btn.on.fear, .sg-chip-btn.on.fomo{ background:transparent !important; border-color:transparent !important;
       padding:2px 4px; min-height:28px; font-size:12px; font-weight:600; color:var(--text); }
@@ -1297,7 +1295,6 @@ function cardHead(title, date, desc) {
 const SUBVIEWS = {
   options: [["strike", "履約價分佈"], ["fi", "外資部位"], ["dl", "自營商部位"]],
   settle: [["chip", "法人四格"], ["ladder", "價位梯"], ["bt", "回測"]],
-  sentiment: [["read", "讀數"], ["trend", "走勢"]],
   futures: [["sum", "總覽"], ["fut", "外資期貨"], ["etf", "正2 ETF"], ["spot", "現貨"], ["hr", "避險"]],
   margin: [["mg", "融資 vs 大盤"], ["sw", "歷次回檔"], ["top", "個股排行"]],
 };
@@ -1319,8 +1316,6 @@ function setSubView(tab, k) {
   const panel = document.getElementById("panel-" + tab);
   if (!panel) return;
   panel.dataset.view = k;
-  // 走勢圖在隱藏時量不到寬度，切到「走勢」時重畫
-  if (tab === "sentiment" && k === "trend" && typeof SKEW_DATA !== "undefined" && SKEW_DATA) setTimeout(renderSgCharts, 0);
   panel.querySelectorAll(".subnav button").forEach(b => {
     const on = b.dataset.v === k;
     b.classList.toggle("on", on);
@@ -1401,6 +1396,44 @@ document.addEventListener("pointerup", e => {
   if (Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10 && document.contains(tap.b)) tipShow(tap.b, e.clientX);
 });
 document.addEventListener("pointercancel", e => { if (chartTap && e.pointerId === chartTap.id) chartTap = null; });
+// 手機：長按約 0.35 秒後左右拖曳查價（放開後停在該點）；沒有長按就照常上下捲動、左右換分頁
+function bindLongPress(el, onMove, onEnd) {
+  let lp = null;
+  const end = () => {
+    if (lp) clearTimeout(lp.t);
+    if (lp && lp.on) { el.classList.remove("scrubbing"); if (onEnd) onEnd(); }
+    lp = null;
+  };
+  el.addEventListener("touchstart", e => {
+    end();
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    lp = { x: t.clientX, y: t.clientY, on: false };
+    lp.t = setTimeout(() => {
+      if (!lp) return;
+      lp.on = true;
+      el.classList.add("scrubbing");
+      if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
+      onMove(lp.x);
+    }, 350);
+  }, { passive: true });
+  el.addEventListener("touchmove", e => {
+    if (!lp) return;
+    const t = e.touches[0];
+    if (lp.on) { if (e.cancelable) e.preventDefault(); onMove(t.clientX); return; }
+    if (Math.hypot(t.clientX - lp.x, t.clientY - lp.y) > 8) end();
+  }, { passive: false });
+  el.addEventListener("touchend", e => { if (lp && lp.on && e.cancelable) e.preventDefault(); end(); }, { passive: false });
+  el.addEventListener("touchcancel", end);
+  el.addEventListener("contextmenu", e => { if (lp || el.classList.contains("scrubbing")) e.preventDefault(); });
+}
+// 圖表在第一次被摸到時才掛上（圖表常重畫，不必每次綁）
+document.addEventListener("touchstart", e => {
+  const b = e.target.closest && e.target.closest(".chartbox");
+  if (!b || b._lpBound) return;
+  b._lpBound = true;
+  bindLongPress(b, x => { document.querySelectorAll(".chartbox.tipping").forEach(o => { if (o !== b) tipHide(o); }); tipShow(b, x); });
+}, { capture: true, passive: true });
 document.addEventListener("pointerout", e => { const b = e.target.closest && e.target.closest(".chartbox"); if (b && e.pointerType === "mouse" && !b.contains(e.relatedTarget)) tipHide(b); });
 const tipRow = (label, val, color) => `<div class="tr"><span class="tk"${color ? ` style="color:${color}"` : ""}>${label}</span><b>${val}</b></div>`;
 
@@ -3125,7 +3158,7 @@ function renderSgCharts() {
 
   const titleIdx = `<div class="sg-ch-title">加權指數（<span class="sg-mk-monkey">猴</span>＝雙尾警示；<span class="sg-mk-sq hot" aria-hidden="true"></span><span class="sg-mk-sq put" aria-hidden="true"></span>推估／破表連續出現僅標示首日）</div>`;
 
-  const h1 = isMob ? 132 : 132, p1T = isMob ? 11 : 15, p1B = isMob ? 9 : 11, plotH1 = h1 - p1T - p1B;
+  const h1 = isMob ? 112 : 132, p1T = isMob ? 11 : 15, p1B = isMob ? 9 : 11, plotH1 = h1 - p1T - p1B;
   const T1 = niceTicks(Math.min(...cs), Math.max(...cs), 4);
   const yIdx = v => p1T + (T1.hi - v) / (T1.hi - T1.lo) * plotH1;
   const fa1 = axisNum(T1.step);
@@ -3143,7 +3176,7 @@ function renderSgCharts() {
   const markers = buildMarkers(yIdx, 2, h1 - 2);
   const svg1 = `<svg id="sgChartIdx" viewBox="0 0 ${w} ${h1}" style="width:100%;height:auto;display:block;">${grid1}<path d="${idxPath}" fill="none" stroke="var(--text)" stroke-width="1.8"/>${markers}</svg>`;
 
-  const h2 = isMob ? 116 : 124, p2T = 5, p2B = isMob ? 15 : 18, plotH2 = h2 - p2T - p2B;
+  const h2 = isMob ? 100 : 124, p2T = 5, p2B = isMob ? 15 : 18, plotH2 = h2 - p2T - p2B;
   const yGauge = v => p2T + (100 - v) / 100 * plotH2;
   const gTicks = [0, 20, 40, 60, 80, 100];
   const grid2 = gTicks.map(v => {
@@ -3199,44 +3232,17 @@ function renderSgCharts() {
   wrap._idxOfX = idxOfX;
   if (!wrap._lpBound) {
     wrap._lpBound = true;
-    let lp = null;
     const tagEl = () => wrap.querySelector(".sg-scrub-tag") || wrap.appendChild(Object.assign(document.createElement("div"), { className: "sg-scrub-tag" }));
-    const scrubTo = clientX => {
+    bindLongPress(wrap, clientX => {
       const i = wrap._idxOfX(clientX), r = wrap._meta.view[i];
+      SG_LOCKED = true;
       sgSelectIndex(i);
       const el = tagEl();
       el.textContent = `${sgFmtDate(r.d)}　加權 ${r.c != null ? Math.round(r.c).toLocaleString() : "—"}　恐慌 ${r.score ?? "—"}　FOMO ${r.fomo ?? "—"}`;
       el.style.display = "block";
       const rect = wrap.getBoundingClientRect(), px = clientX - rect.left;
       el.style.left = Math.max(0, Math.min(rect.width - el.offsetWidth, px - el.offsetWidth / 2)) + "px";
-    };
-    const end = () => {
-      if (lp) clearTimeout(lp.t);
-      if (lp && lp.on) { wrap.classList.remove("scrubbing"); const el = wrap.querySelector(".sg-scrub-tag"); if (el) el.style.display = "none"; }
-      lp = null;
-    };
-    wrap.addEventListener("touchstart", e => {
-      end();
-      if (e.touches.length !== 1) return;
-      const t = e.touches[0];
-      lp = { x: t.clientX, y: t.clientY, on: false };
-      lp.t = setTimeout(() => {
-        if (!lp) return;
-        lp.on = true; SG_LOCKED = true;
-        wrap.classList.add("scrubbing");
-        if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) {}
-        scrubTo(lp.x);
-      }, 350);
-    }, { passive: true });
-    wrap.addEventListener("touchmove", e => {
-      if (!lp) return;
-      const t = e.touches[0];
-      if (lp.on) { if (e.cancelable) e.preventDefault(); scrubTo(t.clientX); return; }
-      if (Math.hypot(t.clientX - lp.x, t.clientY - lp.y) > 8) end();
-    }, { passive: false });
-    wrap.addEventListener("touchend", e => { if (lp && lp.on && e.cancelable) e.preventDefault(); end(); }, { passive: false });
-    wrap.addEventListener("touchcancel", end);
-    wrap.addEventListener("contextmenu", e => { if (lp || wrap.classList.contains("scrubbing")) e.preventDefault(); });
+    }, () => { const el = wrap.querySelector(".sg-scrub-tag"); if (el) el.style.display = "none"; });
   }
   wrap.onpointerleave = e => {
     if (e.pointerType !== "mouse" || SG_LOCKED) return;
@@ -3359,12 +3365,11 @@ function renderSentiment() {
 
   box.innerHTML = `
     <div class="sg-title">${cardHead("情緒刻度", asof, "")}</div>
-    <div class="subnav-wrap">${subNavHtml("sentiment")}</div>
     <div class="sg-card sg-cockpit">
-      <div class="sg-head-gauges" id="sgHeadGauges" data-sub="read trend"></div>
-      <div class="sg-kpis-wrap" id="sgKpisWrap" data-sub="read"></div>
+      <div class="sg-head-gauges" id="sgHeadGauges"></div>
+      <div class="sg-kpis-wrap" id="sgKpisWrap"></div>
       <div class="sg-main">
-        <div class="sg-charts-col" data-sub="trend">
+        <div class="sg-charts-col">
           <div class="sg-range-bar">
             <span class="sg-range-lbl" id="sgRangeLbl"></span>
             ${periodSeg("sg")}
@@ -3372,7 +3377,7 @@ function renderSentiment() {
           <div class="sg-ctrl-bar" id="sgCtrlBar"></div>
           <div class="sg-sync-charts" id="sgSyncCharts"></div>
         </div>
-        <div class="sg-smile-col" data-sub="read">
+        <div class="sg-smile-col">
           <div class="sg-smile-head">
             <h3>微笑曲線（相對價平）</h3>
             <div class="muted" id="sgSmileDay"></div>
@@ -3386,7 +3391,7 @@ function renderSentiment() {
           <div id="sgEstDesk" class="sg-est sg-est-desk" hidden></div>
         </div>
       </div>
-      <div id="sgEstMob" class="sg-est sg-est-mob" data-sub="read" hidden></div>
+      <div id="sgEstMob" class="sg-est sg-est-mob" hidden></div>
     </div>
     ${sgHelpHtml()}`;
 
