@@ -1069,7 +1069,8 @@
   };
   document.addEventListener('DOMContentLoaded', () => {
     setStick();
-    if (window.ResizeObserver) { const ro = new ResizeObserver(setStick); ro.observe(document.querySelector('header')); ro.observe(document.querySelector('.tabs')); }
+    if (window.ResizeObserver) { const ro = new ResizeObserver(setStick); ro.observe(document.querySelector('header'), { box: 'border-box' }); ro.observe(document.querySelector('.tabs'), { box: 'border-box' }); }
+    document.querySelector('header').addEventListener('transitionend', setStick);
   });
 })();
 const stickTop = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stick-2')) || 92;
