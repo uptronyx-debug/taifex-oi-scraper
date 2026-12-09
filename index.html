@@ -1261,12 +1261,15 @@ function setSubView(tab, k) {
   // 已經往下捲過時，切換後回到切換列，從新內容的開頭看
   const wrap = panel.querySelector(".subnav-wrap");
   if (!wrap) return;
+  // 切換列本身是置頂的，位置會跟著捲動；改以新內容的開頭計算
+  const first = [...panel.querySelectorAll("[data-sub]")].find(e => e.dataset.sub.split(" ").includes(k) && e.offsetParent !== null);
+  if (!first) return;
   if (isMobileLayout()) {
-    const off = wrap.offsetTop;
-    if (panel.scrollTop > off) panel.scrollTop = off;
+    const off = first.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop - wrap.offsetHeight;
+    if (panel.scrollTop > off) panel.scrollTop = Math.max(0, off);
   } else {
-    const top = wrap.getBoundingClientRect().top + window.scrollY - stickTop();
-    if (window.scrollY > top) window.scrollTo(0, top);
+    const top = first.getBoundingClientRect().top + window.scrollY - stickTop() - wrap.offsetHeight;
+    if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
   }
 }
 Object.keys(SUBVIEWS).forEach(tab => {
