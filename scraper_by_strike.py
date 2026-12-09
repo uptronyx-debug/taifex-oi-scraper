@@ -203,6 +203,11 @@ def append_records(date_str, records):
                 }
             )
     print(f"  已寫入 {len(records)} 筆資料到 {CSV_PATH}")
+    try:
+        import strike_lite
+        strike_lite.build()   # 同步更新網頁用的小檔（近 10 日、到期日清單）
+    except Exception as e:  # 小檔失敗不影響完整資料
+        print(f"  ⚠️ 網頁用小檔產生失敗：{e}")
 
 
 def date_already_saved(date_str):

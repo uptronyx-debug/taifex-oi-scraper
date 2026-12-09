@@ -298,6 +298,8 @@
     border-radius:3px 0 0 3px;
   }
   .strike-row.hi-call .strike-bar-call{ outline:1px solid var(--long); }
+  .strike-bar-call.dec{ background:transparent !important; box-shadow:inset 0 0 0 1.5px var(--long); }
+  .strike-bar-put.dec{ background:transparent !important; box-shadow:inset 0 0 0 1.5px var(--short); }
   .strike-bar-put{
     height:12px;
     background:var(--short);
@@ -1450,7 +1452,6 @@ function render(rows) {
   document.getElementById("status").style.display = "none";
 }
 
-const STRIKE_CSV_URL = "data/txo_strike_oi.csv";
 
 // 倒數以「現在」到結算日 13:30（台北）計算，每分鐘更新
 let STRIKE_EXPIRY = null;
@@ -1472,6 +1473,9 @@ function fmtDelta(d) {
   return d > 0 ? ` <span class="delta-up">(+${d.toLocaleString()})</span>` : ` <span class="delta-down">(${d.toLocaleString()})</span>`;
 }
 
+let STRIKE_MODE = "oi";
+try { STRIKE_MODE = localStorage.getItem("strikeMode") || "oi"; } catch (e) {}
+function setStrikeMode(m) { STRIKE_MODE = m; try { localStorage.setItem("strikeMode", m); } catch (e) {} if (STRIKE_ROWS) renderStrikeSection(STRIKE_ROWS); }
 function renderStrikeSection(rows) {
   const box = document.getElementById("strikeSection");
   if (rows.length === 0) { box.style.display = "none"; return; }
@@ -1546,24 +1550,32 @@ function renderStrikeSection(rows) {
   `;
 
   const visibleStrikes = strikes.filter(k => oiMap[k].call >= 1000 || oiMap[k].put >= 1000);
+  // 顯示方式：未平倉（預設）或較前一交易日增減；兩種都用同一組履約價列，切換時版面不跳動
+  const chg = STRIKE_MODE === "chg" && !!diffMap;
+  const maxCallChg = diffMap ? Math.max(...visibleStrikes.map(k => Math.abs(diffMap[k].call)), 1) : 1;
+  const maxPutChg = diffMap ? Math.max(...visibleStrikes.map(k => Math.abs(diffMap[k].put)), 1) : 1;
+  const sgn = v => (v > 0 ? "+" : "") + v.toLocaleString();
 
   const rowsHtml = visibleStrikes.map(k => {
     const { call, put } = oiMap[k];
-    const callPct = (Math.sqrt(call) / Math.sqrt(maxCallOi)) * 100;
-    const putPct = (Math.sqrt(put) / Math.sqrt(maxPutOi)) * 100;
-    const hiCall = k === maxCallStrike ? "hi-call" : "";
-    const hiPut  = k === maxPutStrike ? "hi-put" : "";
-    const callDelta = diffMap ? fmtDelta(diffMap[k].call) : "";
-    const putDelta  = diffMap ? fmtDelta(diffMap[k].put)  : "";
-    const callLabel = call >= 1000 ? `<span class="strike-label-call">${call.toLocaleString()}${callDelta}</span>` : "";
-    const putLabel  = put  >= 1000 ? `<span class="strike-label-put">${put.toLocaleString()}${putDelta}</span>`  : "";
+    const dc = diffMap ? diffMap[k].call : 0, dp = diffMap ? diffMap[k].put : 0;
+    const callPct = chg ? Math.sqrt(Math.abs(dc)) / Math.sqrt(maxCallChg) * 100 : (Math.sqrt(call) / Math.sqrt(maxCallOi)) * 100;
+    const putPct = chg ? Math.sqrt(Math.abs(dp)) / Math.sqrt(maxPutChg) * 100 : (Math.sqrt(put) / Math.sqrt(maxPutOi)) * 100;
+    const hiCall = (chg ? k === maxCallGainStrike : k === maxCallStrike) ? "hi-call" : "";
+    const hiPut  = (chg ? k === maxPutGainStrike : k === maxPutStrike) ? "hi-put" : "";
+    const callDelta = diffMap ? fmtDelta(dc) : "";
+    const putDelta  = diffMap ? fmtDelta(dp)  : "";
+    const callLabel = call >= 1000 ? `<span class="strike-label-call">${chg ? (dc ? sgn(dc) : "") : call.toLocaleString() + callDelta}</span>` : "";
+    const putLabel  = put  >= 1000 ? `<span class="strike-label-put">${chg ? (dp ? sgn(dp) : "") : put.toLocaleString() + putDelta}</span>`  : "";
     return `
       <div class="strike-row ${hiCall} ${hiPut}">
-        <div class="strike-call-cell">${callLabel}<div class="strike-bar-call" style="width:${callPct}%"></div></div>
+        <div class="strike-call-cell">${callLabel}<div class="strike-bar-call${chg && dc < 0 ? " dec" : ""}" style="width:${callPct}%"></div></div>
         <div class="strike-price">${k.toLocaleString()}</div>
-        <div class="strike-put-cell"><div class="strike-bar-put" style="width:${putPct}%"></div>${putLabel}</div>
+        <div class="strike-put-cell"><div class="strike-bar-put${chg && dp < 0 ? " dec" : ""}" style="width:${putPct}%"></div>${putLabel}</div>
       </div>`;
   }).join("");
+  const modeSeg = diffMap ? `<div class="hedge-head" style="margin:2px 0 8px"><span class="chart-title" style="margin:0">${chg ? `較 ${prevDate.slice(5)} 的增減（口）` : "各履約價未平倉（口）"}</span>
+    <div class="seg"><button class="${chg ? "" : "on"}" onclick="setStrikeMode('oi')">未平倉</button><button class="${chg ? "on" : ""}" onclick="setStrikeMode('chg')">增減</button></div></div>` : "";
 
   STRIKE_EXPIRY = expiry;
   const countdownText = `結算 ${fmtExpiry(expiry)} 13:30，<span id="strikeCd">${settleCountdown(expiry)}</span>`;
@@ -1571,9 +1583,10 @@ function renderStrikeSection(rows) {
   box.innerHTML = `
     ${cardHead("履約價未平倉分佈", latestDate, `合約 ${expiryCode}，${countdownText}`)}
     ${callouts}
-    <div class="strike-axis-labels"><span class="call-label">Call 未平倉</span><span></span><span class="put-label">Put 未平倉</span></div>
+    ${modeSeg}
+    <div class="strike-axis-labels"><span class="call-label">Call ${chg ? "增減" : "未平倉"}</span><span></span><span class="put-label">Put ${chg ? "增減" : "未平倉"}</span></div>
     <div class="strike-chart">${rowsHtml || '<div style="color:var(--text-muted); font-size:12px; padding:12px 0;">目前沒有履約價未平倉量達 1,000 口以上</div>'}</div>
-    <div class="card-note">紅為 Call、綠為 Put；外框為當日最大量履約價；數字僅標示 ≥1,000 口</div>
+    <div class="card-note">${chg ? "紅為 Call、綠為 Put；實心為增加、空心為減少；外框為增量最大履約價；只列未平倉 ≥1,000 口的履約價" : "紅為 Call、綠為 Put；外框為當日最大量履約價；數字僅標示 ≥1,000 口"}</div>
   `;
   box.style.display = "block";
 }
@@ -1730,7 +1743,7 @@ function netLineSvg(values, labels, fmt, fixedColor, fmtAxis) {
 // 兩法人同方向的格子 → 散戶站對面；散戶偏空（賣 Call／買 Put）→ 結算傾向拉高，偏多 → 傾向壓低
 const SETTLE_MIN_OI = 1500;   // 當週合約只看未平倉 ≥ 1500 口的履約價
 const SETTLE_MIN_AGREE = 3;   // 兩法人同方向 ≥3 格才給方向
-let OPT_ROWS = null, STRIKE_ROWS = null;
+let OPT_ROWS = null, STRIKE_ROWS = null, STRIKE_EXPS = null;
 const ymd = e => `${e.slice(0, 4)}/${e.slice(4, 6)}/${e.slice(6, 8)}`;
 const WD = d => "日一二三四五六"[new Date(d.replace(/\//g, "-") + "T00:00:00").getDay()];
 
@@ -1762,10 +1775,11 @@ function renderSettle() {
   const box = document.getElementById("settleBox");
   if (!OPT_ROWS || !STRIKE_ROWS) return;
   const dates = [...new Set(OPT_ROWS.map(r => r.date))].sort();
-  const exps = [...new Set(STRIKE_ROWS.map(r => r.expiry))].sort();
+  // 歷次到期日與資料起點：讀到期日清單（網頁只載入近 10 日的履約價明細）
+  const exps = STRIKE_EXPS && STRIKE_EXPS.length ? STRIKE_EXPS.map(r => r.expiry).sort() : [...new Set(STRIKE_ROWS.map(r => r.expiry))].sort();
   const tx = taiexMap();
   // 每個交易日都研判「下一個結算日」；有收盤就對答案（主策略只看週二、週四）
-  const firstStrike = STRIKE_ROWS.reduce((m, r) => r.date < m ? r.date : m, "9999");
+  const firstStrike = STRIKE_EXPS && STRIKE_EXPS.length ? STRIKE_EXPS.reduce((m, r) => r.first_date < m ? r.first_date : m, "9999") : STRIKE_ROWS.reduce((m, r) => r.date < m ? r.date : m, "9999");
   const all = [];
   for (let i = 1; i < dates.length; i++) {
     const d = dates[i];
@@ -1863,7 +1877,7 @@ function renderSettle() {
 
   const vCls = cur.verdict === "拉高" ? "pos" : cur.verdict === "壓低" ? "neg" : "";
   // 各來源資料日期不一致時才提示（平常只顯示一個資料日期）
-  const stale = [["各履約價", lastDate("txo_strike_oi.csv")], ["加權指數", lastDate("taiex.csv")]]
+  const stale = [["各履約價", lastDate("txo_strike_recent.csv")], ["加權指數", lastDate("taiex.csv")]]
     .filter(([, x]) => x && x !== cur.d.slice(5));
   const staleNote = stale.length ? `<span class="warn-text">（${stale.map(([n, x]) => `${n}資料截至 ${x}`).join("、")}）</span>` : "";
   const kvNote = !tgt ? `無 ≥${SETTLE_MIN_OI.toLocaleString()} 口大量區` : cur.verdict === "拉高" ? "上方 Call 大量區" : cur.verdict === "壓低" ? "下方 Put 大量區" : "區間中點";
@@ -3271,11 +3285,11 @@ async function dataVersion(names) {
   const res = await Promise.allSettled(names.map(fetchText));
   return res.map((x, i) => x.status === "fulfilled" ? x.value.length + ":" + x.value.slice(-40) : names[i] + ":x").join("|");
 }
-const DATA_FILES = ["txo_oi.csv", "txo_strike_oi.csv", "fut_oi.csv", "tx_month_oi.csv", "spot_net.csv", "margin.csv", "margin_top.csv", "foreign_hold.csv", "etf_fut.csv", "taiex.csv", "txo_skew.json"];
+const DATA_FILES = ["txo_oi.csv", "txo_strike_recent.csv", "fut_oi.csv", "tx_month_oi.csv", "spot_net.csv", "margin.csv", "margin_top.csv", "foreign_hold.csv", "etf_fut.csv", "taiex.csv", "txo_skew.json", "txo_expiries.csv"];
 // 各分頁需要的資料檔（開頁時先下載這些，畫出目前分頁後再下載其餘）
 const TAB_FILES = {
-  options: ["txo_oi.csv", "txo_strike_oi.csv"],
-  settle: ["txo_oi.csv", "txo_strike_oi.csv", "tx_month_oi.csv", "taiex.csv"],
+  options: ["txo_oi.csv", "txo_strike_recent.csv"],
+  settle: ["txo_oi.csv", "txo_strike_recent.csv", "txo_expiries.csv", "tx_month_oi.csv", "taiex.csv"],
   sentiment: ["txo_skew.json", "taiex.csv"],
   futures: ["fut_oi.csv", "tx_month_oi.csv", "taiex.csv", "etf_fut.csv"],
   spot: ["spot_net.csv"],
@@ -3284,7 +3298,18 @@ const TAB_FILES = {
 };
 async function loadAll(ref, partial) {
   const names = DATA_FILES.slice(0, 10);
-  const [opt, strike, fut, txm, spot, mg, mtop, hold, etf, tai] = await Promise.allSettled(names.map(n => getCsv(n, ref)));
+  let [opt, strike, fut, txm, spot, mg, mtop, hold, etf, tai] = await Promise.allSettled(names.map(n => getCsv(n, ref)));
+  // 小檔讀不到、或日期落後選擇權三大法人資料（小檔尚未重算）時，改讀完整檔
+  const lastOf = v => v.reduce((m, r) => r.date > m ? r.date : m, "");
+  const strikeLag = strike.status === "fulfilled" && opt.status === "fulfilled" && opt.value.length && lastOf(strike.value) < lastOf(opt.value);
+  if ((strike.status !== "fulfilled" && !partial) || strikeLag) {
+    try {
+      await fetchText("txo_strike_oi.csv");
+      const full = parseCSV(CSV_TEXT["txo_strike_oi.csv"]);
+      if (strike.status !== "fulfilled" || lastOf(full) > lastOf(strike.value)) strike = { status: "fulfilled", value: full };
+    } catch (e) {}
+  }
+  if (CSV_TEXT["txo_expiries.csv"]) { try { STRIKE_EXPS = parseCSV(CSV_TEXT["txo_expiries.csv"]); } catch (e) {} }
   if (opt.status === "fulfilled" && opt.value.length) { render(opt.value); renderTrend(opt.value); }
   else if (!CUR_REF && !partial) {
     const st = document.getElementById("status");
@@ -3383,7 +3408,7 @@ window.addEventListener("resize", () => {
 // 各分頁用到的資料：[檔名, 名稱, 連結]；括號內顯示該資料最新日期（每次讀到新資料就重算）
 const SRC = {
   txo: ["txo_oi.csv", "期交所 選擇權三大法人", "https://www.taifex.com.tw/cht/3/callsAndPutsDate"],
-  strike: ["txo_strike_oi.csv", "期交所 選擇權每日行情", "https://www.taifex.com.tw/cht/3/optDailyMarketReport"],
+  strike: ["txo_strike_recent.csv", "期交所 選擇權每日行情", "https://www.taifex.com.tw/cht/3/optDailyMarketReport"],
   skew: ["txo_skew.json", "期交所 臺指選擇權每日交易行情", "https://www.taifex.com.tw/cht/3/optDataDown"],
   taiex_close: ["taiex.csv", "加權指數收盤", "https://www.twse.com.tw/zh/trading/historical/fmtqik.html"],
   fut: ["fut_oi.csv", "期交所 期貨三大法人", "https://www.taifex.com.tw/cht/3/futContractsDate"],
