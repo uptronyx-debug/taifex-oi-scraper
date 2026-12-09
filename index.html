@@ -836,6 +836,8 @@
   .kv-k{ color:var(--text-muted); white-space:nowrap; }
   .kv-v{ font-family:'Roboto Mono', 'Noto Sans TC', monospace; font-size:15px; line-height:1.45; font-weight:700; white-space:nowrap; }
   .kv-n{ color:var(--text-muted); font-size:11px; }
+  .kv-k em{ font-style:normal; font-size:11px; }
+  .isum{ row-gap:8px; }
   @media (min-width:701px){ .kv{ grid-template-columns:auto auto 1fr auto auto 1fr; gap:8px 16px; } }
   /* 履約價：最大未平倉小表 */
   .oi-mini{ display:grid; grid-template-columns:auto auto auto; justify-content:start; align-items:baseline; gap:4px 28px; margin:0 0 14px; font-size:12px; }
@@ -859,6 +861,32 @@
   .hedge-eq-f b{ color:var(--text); font-family:'Roboto Mono', monospace; font-weight:600; }
   .hedge-range{ font-size:12px; color:var(--text-muted); margin:6px 0 4px; }
   .hedge-range b{ color:var(--text); font-family:'Roboto Mono', monospace; font-weight:600; }
+  /* 價位梯 */
+  .pl{ font-size:13px; }
+  .pl-row{ display:grid; grid-template-columns:72px 128px minmax(0,1fr) 64px 112px; gap:4px 12px; align-items:baseline; padding:8px 6px; border-bottom:1px solid var(--divider); }
+  .pl-row > b{ font-family:'Roboto Mono', monospace; text-align:right; }
+  .pl-dist{ font-family:'Roboto Mono', monospace; text-align:right; white-space:nowrap; }
+  .pl-dist i{ font-style:normal; font-size:11px; color:var(--text-muted); margin-left:4px; }
+  .pl-src{ color:var(--text); line-height:1.5; }
+  .pl-p{ font-family:'Roboto Mono', 'Noto Sans TC', monospace; text-align:right; white-space:nowrap; }
+  .pl-p i{ display:none; font-style:normal; color:var(--text-muted); }
+  .pl-head{ font-size:11px; color:var(--text-muted); padding-top:0; }
+  .pl-head > span:nth-child(1), .pl-head > span:nth-child(2), .pl-head > span:nth-child(4), .pl-head > span:nth-child(5){ text-align:right; }
+  .pl-row.base{ grid-template-columns:72px minmax(0,1fr); background:var(--accent-soft); border-radius:8px; border-bottom:none; font-weight:600; }
+  @media (max-width:700px){
+    .pl-head{ display:none; }
+    .pl-row{ grid-template-columns:auto 1fr auto auto; grid-template-areas:"px dist t c" "src src src src"; gap:2px 10px; padding:8px 2px; }
+    .pl-row > b{ grid-area:px; text-align:left; }
+    .pl-dist{ grid-area:dist; text-align:left; }
+    .pl-row > .pl-src{ grid-area:src; font-size:11.5px; color:var(--text-muted); }
+    .pl-row > .pl-p:nth-of-type(3){ grid-area:t; }
+    .pl-row > .pl-p:last-child{ grid-area:c; }
+    .pl-p{ font-size:12px; }
+    .pl-p i{ display:inline; }
+    .pl-row.base{ grid-template-columns:auto 1fr; grid-template-areas:none; padding:8px 10px; }
+    .pl-row.base > b{ grid-area:auto; }
+    .pl-row.base > .pl-src{ grid-area:auto; font-size:12px; color:var(--text); }
+  }
   /* 部位變化：各法人標題旁的當日型態 */
   .inst-head{ display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; margin-bottom:8px; }
   .inst-head h3{ margin:0 !important; }
@@ -894,7 +922,9 @@
   .tab-panel[data-view="top"] [data-sub]:not([data-sub~="top"]),
   .tab-panel[data-view="hr"] [data-sub]:not([data-sub~="hr"]),
   .tab-panel[data-view="hold"] [data-sub]:not([data-sub~="hold"]),
-  .tab-panel[data-view="sw"] [data-sub]:not([data-sub~="sw"]){ display:none !important; }
+  .tab-panel[data-view="sw"] [data-sub]:not([data-sub~="sw"]),
+  .tab-panel[data-view="sum"] [data-sub]:not([data-sub~="sum"]),
+  .tab-panel[data-view="spot"] [data-sub]:not([data-sub~="spot"]){ display:none !important; }
   .tab-panel[data-view] .trend-grid{ grid-template-columns:1fr; }
   .tab-panel[data-view] .trend-grid > .trend-inst{ border:none !important; margin-top:0 !important; padding:0 !important; }
   .tab-panel[data-view] .settle-grid{ grid-template-columns:1fr; }
@@ -1104,25 +1134,16 @@ const stickTop = () => parseFloat(getComputedStyle(document.documentElement).get
   </header>
 
   <nav class="tabs">
-    <button class="tab active" data-tab="options">選擇權</button>
-    <button class="tab" data-tab="settle">結算推估</button>
-    <button class="tab" data-tab="sentiment">情緒刻度</button>
-    <button class="tab" data-tab="futures">期貨</button>
-    <button class="tab" data-tab="spot">現貨</button>
-    <button class="tab" data-tab="hedge">避險趨勢</button>
+    <button class="tab active" data-tab="settle">玩結算</button>
+    <button class="tab" data-tab="sentiment">玩波動</button>
+    <button class="tab" data-tab="options">選擇權</button>
+    <button class="tab" data-tab="futures">法人期現</button>
     <button class="tab" data-tab="margin">融資</button>
     <span class="tab-ink" id="tabInk" aria-hidden="true"></span>
   </nav>
 
   <div class="tab-pager" id="tabPager">
-  <section class="tab-panel active" id="panel-options">
-    <div id="status">資料載入中…</div>
-    <div class="subnav-wrap" id="subnav-options"></div>
-    <div id="trend" data-sub="fi dl" style="display:none;"></div>
-    <div id="strikeSection" data-sub="strike" style="display:none;"></div>
-  </section>
-
-  <section class="tab-panel" id="panel-settle">
+  <section class="tab-panel active" id="panel-settle">
     <div id="settleBox"><div class="note">資料載入中…</div></div>
   </section>
 
@@ -1130,18 +1151,20 @@ const stickTop = () => parseFloat(getComputedStyle(document.documentElement).get
     <div id="sentimentBox"><div class="note">資料載入中…</div></div>
   </section>
 
+  <section class="tab-panel" id="panel-options">
+    <div id="status">資料載入中…</div>
+    <div class="subnav-wrap" id="subnav-options"></div>
+    <div id="trend" data-sub="fi dl" style="display:none;"></div>
+    <div id="strikeSection" data-sub="strike" style="display:none;"></div>
+  </section>
+
   <section class="tab-panel" id="panel-futures">
     <div class="subnav-wrap" id="subnav-futures"></div>
+    <div id="instSumBox" data-sub="sum"><div class="note">資料載入中…</div></div>
     <div id="futBox" data-sub="fut"><div class="note">資料載入中…</div></div>
     <div id="etfFutBox" data-sub="etf"></div>
-  </section>
-
-  <section class="tab-panel" id="panel-spot">
-    <div id="spotBox"><div class="note">資料載入中…</div></div>
-  </section>
-
-  <section class="tab-panel" id="panel-hedge">
-    <div id="hedgeBox"><div class="note">資料載入中…</div></div>
+    <div id="spotBox" data-sub="spot"><div class="note">資料載入中…</div></div>
+    <div id="hedgeBox" data-sub="hr"><div class="note">資料載入中…</div></div>
   </section>
 
   <section class="tab-panel" id="panel-margin">
@@ -1237,13 +1260,12 @@ function cardHead(title, date, desc) {
 // 分頁內切換：同一分頁有不同資訊時，一次只顯示一塊（記住上次的選擇）
 const SUBVIEWS = {
   options: [["strike", "履約價分佈"], ["fi", "外資部位"], ["dl", "自營商部位"]],
-  settle: [["chip", "法人四格"], ["ladder", "當週撐壓"], ["bt", "回測"]],
-  futures: [["fut", "外資大台"], ["etf", "正2 ETF"]],
-  hedge: [["hr", "避險比例"], ["hold", "外資持股"]],
+  settle: [["chip", "法人四格"], ["ladder", "價位梯"], ["bt", "回測"]],
+  futures: [["sum", "總覽"], ["fut", "外資期貨"], ["etf", "正2 ETF"], ["spot", "現貨"], ["hr", "避險"]],
   margin: [["mg", "融資 vs 大盤"], ["sw", "歷次回檔"], ["top", "個股排行"]],
 };
 // 選擇權分頁順序調整後改用新鍵，讓履約價分佈成為預設（其他分頁沿用舊鍵）
-const subKey = tab => (tab === "options" ? "sub2:" : "sub:") + tab;
+const subKey = tab => (tab === "options" || tab === "futures" ? "sub2:" : "sub:") + tab;
 function subView(tab) {
   let v = null;
   try { v = localStorage.getItem(subKey(tab)); } catch (e) {}
@@ -1743,7 +1765,7 @@ function netLineSvg(values, labels, fmt, fixedColor, fmtAxis) {
 // 兩法人同方向的格子 → 散戶站對面；散戶偏空（賣 Call／買 Put）→ 結算傾向拉高，偏多 → 傾向壓低
 const SETTLE_MIN_OI = 1500;   // 當週合約只看未平倉 ≥ 1500 口的履約價
 const SETTLE_MIN_AGREE = 3;   // 兩法人同方向 ≥3 格才給方向
-let OPT_ROWS = null, STRIKE_ROWS = null, STRIKE_EXPS = null;
+let OPT_ROWS = null, STRIKE_ROWS = null, STRIKE_EXPS = null, PL_DATA = null;
 const ymd = e => `${e.slice(0, 4)}/${e.slice(4, 6)}/${e.slice(6, 8)}`;
 const WD = d => "日一二三四五六"[new Date(d.replace(/\//g, "-") + "T00:00:00").getDay()];
 
@@ -1838,7 +1860,8 @@ function renderSettle() {
   const calls = big("call").filter(near), puts = big("put").filter(near);
   const fut = (TXM_ROWS || []).filter(r => r.date === cur.d).sort((a, b) => a.contract < b.contract ? -1 : 1)[0];
   const spot = tx[cur.d], ref = spot || (fut && Number(fut.settle));
-  const basis = fut && spot ? Math.round(Number(fut.settle) - spot) : 0;
+  // 點位一律以加權指數（現貨）計算（使用者 12-09 決定）
+  const basis = 0;
   const up = calls.filter(c => c.k >= ref).sort((a, b) => a.k - b.k)[0], dn = puts.filter(c => c.k <= ref)[0];
   let tgt = null, lo = null, hi = null, f = 0, w = 0;
   if (up && dn) {
@@ -1846,24 +1869,30 @@ function renderSettle() {
     tgt = (cur.verdict === "拉高" ? up.k : cur.verdict === "壓低" ? dn.k : (up.k + dn.k) / 2) + basis;
     lo = dn.k + basis - f; hi = up.k + basis + f;
   }
-  // 撐壓階梯：大量區＋現價＋防線，依價位由高到低
-  const maxOI = Math.max(1, ...calls.map(c => c.v), ...puts.map(c => c.v));
-  const lad = [
-    ...calls.map(c => ({ p: c.k + basis, kind: "call", c })),
-    ...puts.map(c => ({ p: c.k + basis, kind: "put", c })),
-    ...(ref ? [{ p: ref + basis, kind: "now" }] : []),
-    ...(hi ? [{ p: hi, kind: "hiLine" }, { p: lo, kind: "loLine" }] : []),
-  ].sort((a, b) => b.p - a.p || (a.kind === "now" ? -1 : 1));
-  const inZone = p => up && dn && p <= up.k + basis && p >= dn.k + basis;
-  // 每列：期貨換算價（排序依據）｜履約價或標記｜未平倉量
-  const ladder = `<div class="ladder"><div class="lad lad-head"><span>期貨換算</span><span>履約價</span><span></span><span>未平倉（口）</span></div>${lad.map(r => {
-    if (r.kind === "now") return `<div class="lad now${inZone(r.p) ? " zone" : ""}"><b>${n0(r.p)}</b><span>目前價位</span><span class="lad-bar lad-mid"><i></i><em>${spot ? `加權（${cur.d.slice(5)}）${n0(spot)}` : "近月期貨"}</em><i></i></span></div>`;
-    if (r.kind === "hiLine" || r.kind === "loLine") return `<div class="lad line ${r.kind === "hiLine" ? "pos" : "neg"}"><b>${n0(r.p)}</b><span>${r.kind === "hiLine" ? "空方防線" : "多方防線"}</span><span class="lad-bar"><i></i></span><span class="lad-r"></span></div>`;
-    const c = r.c;
-    return `<div class="lad ${r.kind}${inZone(r.p) ? " zone" : ""}"><b>${n0(r.p)}</b><span>${r.kind === "call" ? "Call" : "Put"} ${n0(c.k)}</span>
-      <span class="lad-bar"><i style="width:${(c.v / maxOI * 100).toFixed(0)}%"></i></span>
-      <span class="lad-r">${c.v.toLocaleString()}<em class="${signCls(c.dv)}">${sg(c.dv.toLocaleString())}</em></span></div>`;
-  }).join("")}</div>`;
+  // 價位梯（下一交易日參考）：讀 data/price_ladder.json，結算推估的多空防線一併列入
+  const PL = PL_DATA;
+  let ladder = `<div class="note">價位梯資料準備中</div>`, plNote = "";
+  if (PL && PL.levels && PL.tab) {
+    const interp = (arr, k) => { if (k <= 0) return arr[0]; const i = Math.floor(k / 0.25); if (i >= arr.length - 1) return arr[arr.length - 1]; const q = k / 0.25 - i; return arr[i] + (arr[i + 1] - arr[i]) * q; };
+    const prob = px => { const isUp = px > PL.C, k = Math.abs(Math.log(px / PL.C)) / PL.s1;
+      return { touch: Math.round(interp(PL.tab[isUp ? "up_touch" : "dn_touch"], k) * 1000) / 10, close: Math.round(interp(PL.tab[isUp ? "up_close" : "dn_close"], k) * 1000) / 10 }; };
+    const rows = PL.levels.map(l => ({ ...l }));
+    if (hi && lo && PL.D.replace(/-/g, "/") === cur.d) {
+      [[hi, "空方防線（結算推估）"], [lo, "多方防線（結算推估）"]].forEach(([px, name]) => {
+        if (Math.abs(px / PL.C - 1) <= 0.05) rows.push({ px, up: px > PL.C, dist: Math.round(px - PL.C), pct: Math.round((px / PL.C - 1) * 10000) / 100, src: name, ...prob(px) });
+      });
+    }
+    rows.push({ base: true, px: PL.C });
+    rows.sort((a, b) => b.px - a.px);
+    const pctTxt = v => (v > 0 ? "+" : "") + v.toFixed(1) + "%";
+    const mdd = d => d ? d.slice(5).replace("-", "/") : "";
+    const body = rows.map(r => r.base
+      ? `<div class="pl-row base"><b>${n0(r.px)}</b><span class="pl-src">${mdd(PL.D)} 收盤（基準）</span></div>`
+      : `<div class="pl-row"><b>${n0(r.px)}</b><span class="pl-dist ${r.up ? "pos" : "neg"}">${sg(n0(r.dist))}<i>${pctTxt(r.pct)}</i></span><span class="pl-src">${r.src}</span>
+        <span class="pl-p"><i>碰到 </i>${Math.round(r.touch)}%</span><span class="pl-p">${r.up ? "站上" : "跌破"} ${Math.round(r.close)}%</span></div>`).join("");
+    ladder = `<div class="pl"><div class="pl-row pl-head"><span>價位</span><span>距收盤</span><span>來源</span><span>碰到</span><span>收盤站上／跌破</span></div>${body}</div>`;
+    plNote = `預期波動 ±${n0(PL.em)} 點（14 天價平 IV ${PL.atm}%）。未平倉看 ${PL.oi_exp ? mdd(PL.oi_exp) : "—"} 到期合約（${mdd(PL.oi_date)} 盤後）。機率為 ${PL.tab.since.replace(/-/g, "/")} 起 ${PL.tab.n} 個交易日的實際統計：以當天 IV 換算的一日波動為單位量距離，計算隔天最高、最低碰到，以及收盤站上、跌破的比例。網站版不含夜盤高低。只列收盤 ±5% 內、上下各最多 5 條，相距 0.3% 內併成一條。`;
+  }
 
   // 回測
   const done = hist.filter(h => h.chg !== null);
@@ -1898,9 +1927,9 @@ function renderSettle() {
     <div class="card" data-sub="chip">${cardHead("法人四格", "", "外資與自營商同向的格位，推估散戶為反向部位")}${quad}
       <div class="chart-title">法人選擇權籌碼</div><div class="sub" style="margin-bottom:6px">依前一日淨金額與淨口數變化，推論價內、價外買賣</div>${chipTable}
       <div class="card-note">推論規則：金額與口數同增，價內、價外皆視為買進；同減，皆為賣出；金額減、口數增，為賣價內、買價外；金額增、口數減，為買價內、賣價外。</div></div>
-    <div class="card" data-sub="ladder">${cardHead("當週撐壓", "", `未平倉 ≥${SETTLE_MIN_OI.toLocaleString()} 口的履約價，限現價 ±5% 內`)}
+    <div class="card" data-sub="ladder">${cardHead("價位梯", PL ? PL.D.replace(/-/g, "/") : "", "下一交易日參考：各價位與收盤的距離，及歷史上隔天碰到、收盤站上或跌破的比例")}
       ${ladder}
-      <div class="card-note">價位一律為期貨換算價${basis ? `（履約價 ＋ 期現價差 ${sg(basis)}）` : ""}；底色為防守區間${up && dn ? `；防線為防守區間兩端各外擴 ${f} 點（區間 ${w.toLocaleString()} 點 × 130/500）` : ""}</div></div>
+      ${plNote ? `<div class="card-note">${plNote}</div>` : ""}</div>
   </div>
 
   <div class="card" data-sub="bt">
@@ -1912,7 +1941,7 @@ function renderSettle() {
     </div>
     <div class="chart-title">明細（近 20 次）</div>
     <div class="table-scroll"><table class="trend-table settle-bt"><thead><tr><th>研判日 → 結算日</th><th>研判</th><th>同向</th><th>指數漲跌</th><th></th></tr></thead><tbody>${btRows}</tbody></table></div>
-    <div class="card-note">法人同向達 3 格以上才判定拉高或壓低，未達 3 格一律列為觀望；「觀望（偏拉高）」表示同向格位的票數偏向拉高，但格數不足，僅供參考；「觀望」無括號表示多空票數相同。推估點位以加權指數收盤為基準，加計期現價差換算為期貨價；歷史結算約六成落在推估區間內。法人部位為全部到期月份合計。</div>
+    <div class="card-note">法人同向達 3 格以上才判定拉高或壓低，未達 3 格一律列為觀望；「觀望（偏拉高）」表示同向格位的票數偏向拉高，但格數不足，僅供參考；「觀望」無括號表示多空票數相同。推估點位與區間以加權指數（現貨）計算；歷史上約 58% 的結算日收盤落在推估區間內（86 次）。法人部位為全部到期月份合計。</div>
   </div>`;
 }
 
@@ -2567,6 +2596,61 @@ function dualLineSvg(a, b, labels, fmtA, fmtB, colorA, colorB, nameA, nameB, ext
     <path d="${path(a, ya)}" fill="none" stroke="${colorA}" stroke-width="2.2"/>${xl}</svg>`, width, height, pts);
 }
 
+// ================= 法人期現總覽：各小分頁的最新數字 =================
+function renderInstSummary() {
+  const box = document.getElementById("instSumBox");
+  if (!box || (!FUT_ROWS && !SPOT_ROWS)) return;
+  const items = [];
+  const md = d => d ? d.slice(5) : "";
+  // 外資大台
+  if (FUT_ROWS) {
+    const tx = FUT_ROWS.filter(r => r.product === "TX" && r.investor_type === "foreign").sort((a, b) => a.date < b.date ? -1 : 1);
+    const t = tx[tx.length - 1], p = tx[tx.length - 2];
+    if (t) {
+      const v = Number(t.oi_net_volume), a = Number(t.oi_net_value_k) / 100000;
+      items.push({ d: t.date, k: "外資大台淨未平倉", v: fmtInt(v) + " 口", cls: signCls(v), n: p ? `較前日 ${fmtInt(v - Number(p.oi_net_volume))}` : "" });
+      items.push({ d: t.date, k: "外資大台淨金額", v: fmtYi2(a) + " 億", cls: signCls(a), n: p ? `較前日 ${fmtYi2(a - Number(p.oi_net_value_k) / 100000)}` : "" });
+    }
+  }
+  // 現貨
+  if (SPOT_ROWS && SPOT_ROWS.length) {
+    const yi = v => Number(v) / 1e8, rows = SPOT_ROWS.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+    const t = rows[rows.length - 1], fr = r => yi(r.foreign) + yi(r.foreign_dealer);
+    const tot = yi(t.total), f5 = rows.slice(-5).reduce((s, r) => s + fr(r), 0);
+    items.push({ d: t.date, k: "三大法人現貨買賣超", v: fmtYi2(tot) + " 億", cls: signCls(tot), n: `外資 ${fmtYi2(fr(t))} 億` });
+    items.push({ d: t.date, k: "外資現貨近 5 日", v: fmtYi2(f5) + " 億", cls: signCls(f5), n: "" });
+  }
+  // 避險比例、外資持股比率
+  if (HOLD_ROWS && FUT_ROWS) {
+    const fn = {};
+    FUT_ROWS.forEach(r => { if (r.investor_type === "foreign" && r.product === "TX") fn[r.date] = (fn[r.date] || 0) + Number(r.oi_net_value_k) * 1000; });
+    const h = HOLD_ROWS.filter(r => fn[r.date] !== undefined && Number(r.foreign_value) > 0).sort((a, b) => a.date < b.date ? -1 : 1)
+      .map(r => ({ d: r.date, hedge: -fn[r.date] / Number(r.foreign_value), own: Number(r.foreign_value) / Number(r.market_value) }));
+    const t = h[h.length - 1], p = h[h.length - 2];
+    const pp = v => (v * 100).toFixed(2) + "%", dp = (a, b) => { const x = (a - b) * 100; return (x >= 0 ? "+" : "") + x.toFixed(2) + " 百分點"; };
+    if (t) {
+      items.push({ d: t.d, k: "外資避險比例", v: pp(t.hedge), cls: "", n: p ? `較前日 ${dp(t.hedge, p.hedge)}` : "" });
+      items.push({ d: t.d, k: "外資持股比率", v: pp(t.own), cls: "", n: p ? `較前日 ${dp(t.own, p.own)}` : "" });
+    }
+  }
+  // 正2 ETF 大台多單（四檔都公布的最新一天）
+  if (ETF_ROWS && ETF_ROWS.length) {
+    const by = {};
+    ETF_ROWS.forEach(r => { (by[r.date] = by[r.date] || {})[r.etf] = Number(r.lots); });
+    const full = Object.keys(by).sort().filter(d => ETF_LIST.every(e => by[d][e.code] !== undefined));
+    const tot = d => ETF_LIST.reduce((a, e) => a + by[d][e.code], 0);
+    const d = full[full.length - 1], p = full[full.length - 2];
+    if (d) items.push({ d, k: "正2 ETF 大台多單", v: tot(d).toLocaleString() + " 口", cls: "", n: p ? `較前日 ${fmtInt(tot(d) - tot(p))}` : "" });
+  }
+  if (!items.length) return;
+  const latest = items.reduce((m, x) => x.d > m ? x.d : m, "");
+  box.innerHTML = `<div class="card">
+    ${cardHead("法人期現總覽", latest, "外資期貨、現貨、避險與正2 ETF 的最新數字；資料日期不同時另行標示")}
+    <div class="kv isum">${items.map(x => `<span class="kv-k">${x.k}${x.d !== latest ? `<em>（${md(x.d)}）</em>` : ""}</span><b class="kv-v ${x.cls}">${x.v}</b><span class="kv-n">${x.n}</span>`).join("")}</div>
+    <div class="card-note">期貨、現貨約 15:00 更新；避險比例、外資持股、正2 ETF 約 21:30 更新。</div>
+  </div>`;
+}
+
 // ================= 外資持股與期貨避險比例 =================
 function renderHedge() {
   const box = document.getElementById("hedgeBox");
@@ -2603,7 +2687,7 @@ function renderHedge() {
   const hrRows = data.slice(-20).reverse().map((r, i, arr) => { const q = arr[i + 1];
     return `<tr><td>${r.date.slice(5)}</td><td class="${signCls(r.fn)}">${(r.fn > 0 ? "+" : "") + yi(r.fn)}</td><td>${pp(r.hedge)}</td>
     <td class="${q ? signCls(r.hedge - q.hedge) : ""}">${q ? dp(r.hedge, q.hedge) : ""}</td></tr>`; }).join("");
-  const hrCard = `<div class="card" data-sub="hr">
+  const hrCard = `<div class="card">
     ${cardHead("外資期貨避險比例", t.date, "外資大台淨空單占其台股持股市值的比例；比例越高，以期貨對沖現股的程度越高")}
     <div class="hedge-eq">
       <div class="hedge-eq-main"><span>避險比例</span><b>${pp(t.hedge)}</b>${p ? `<em>較前日 ${dp(t.hedge, p.hedge)} 個百分點</em>` : ""}</div>
@@ -2629,7 +2713,7 @@ function renderHedge() {
   const holdRows = hold.slice(-20).reverse().map((r, i, arr) => { const q = arr[i + 1];
     return `<tr><td>${r.date.slice(5)}</td><td>${zhao(r.fv)}</td><td class="${q ? signCls(r.fv - q.fv) : ""}">${q ? ((r.fv / q.fv - 1) * 100 >= 0 ? "+" : "") + ((r.fv / q.fv - 1) * 100).toFixed(2) + "%" : ""}</td>
     <td>${pp(r.own)}</td></tr>`; }).join("");
-  const holdCard = `<div class="card" data-sub="hold">
+  const holdCard = `<div class="card">
     ${cardHead("外資持股", h.date, "外資在集中市場的持股市值，以及占全市場市值的比率")}
     <div class="stat-grid two">
       ${statHtml("持股市值（兆）", 0, zhao(h.fv), hp ? `較前日 ${h.fv >= hp.fv ? "+" : ""}${((h.fv / hp.fv - 1) * 100).toFixed(2)}%` : "", true)}
@@ -2641,7 +2725,7 @@ function renderHedge() {
       <tbody>${holdRows}</tbody></table></div>
   </div>`;
 
-  box.innerHTML = `<div class="subnav-wrap">${subNavHtml("hedge")}</div>${hrCard}${holdCard}`;
+  box.innerHTML = `${hrCard}${holdCard}`;
 }
 
 // ================= 情緒刻度 =================
@@ -3285,13 +3369,13 @@ async function dataVersion(names) {
   const res = await Promise.allSettled(names.map(fetchText));
   return res.map((x, i) => x.status === "fulfilled" ? x.value.length + ":" + x.value.slice(-40) : names[i] + ":x").join("|");
 }
-const DATA_FILES = ["txo_oi.csv", "txo_strike_recent.csv", "fut_oi.csv", "tx_month_oi.csv", "spot_net.csv", "margin.csv", "margin_top.csv", "foreign_hold.csv", "etf_fut.csv", "taiex.csv", "txo_skew.json", "txo_expiries.csv"];
+const DATA_FILES = ["txo_oi.csv", "txo_strike_recent.csv", "fut_oi.csv", "tx_month_oi.csv", "spot_net.csv", "margin.csv", "margin_top.csv", "foreign_hold.csv", "etf_fut.csv", "taiex.csv", "txo_skew.json", "txo_expiries.csv", "price_ladder.json"];
 // 各分頁需要的資料檔（開頁時先下載這些，畫出目前分頁後再下載其餘）
 const TAB_FILES = {
   options: ["txo_oi.csv", "txo_strike_recent.csv"],
-  settle: ["txo_oi.csv", "txo_strike_recent.csv", "txo_expiries.csv", "tx_month_oi.csv", "taiex.csv"],
+  settle: ["txo_oi.csv", "txo_strike_recent.csv", "txo_expiries.csv", "tx_month_oi.csv", "taiex.csv", "price_ladder.json"],
   sentiment: ["txo_skew.json", "taiex.csv"],
-  futures: ["fut_oi.csv", "tx_month_oi.csv", "taiex.csv", "etf_fut.csv"],
+  futures: ["fut_oi.csv", "tx_month_oi.csv", "taiex.csv", "etf_fut.csv", "spot_net.csv", "foreign_hold.csv"],
   spot: ["spot_net.csv"],
   hedge: ["foreign_hold.csv", "fut_oi.csv", "taiex.csv"],
   margin: ["margin.csv", "margin_top.csv", "taiex.csv"],
@@ -3310,6 +3394,7 @@ async function loadAll(ref, partial) {
     } catch (e) {}
   }
   if (CSV_TEXT["txo_expiries.csv"]) { try { STRIKE_EXPS = parseCSV(CSV_TEXT["txo_expiries.csv"]); } catch (e) {} }
+  if (CSV_TEXT["price_ladder.json"]) { try { PL_DATA = JSON.parse(CSV_TEXT["price_ladder.json"]); } catch (e) {} }
   if (opt.status === "fulfilled" && opt.value.length) { render(opt.value); renderTrend(opt.value); }
   else if (!CUR_REF && !partial) {
     const st = document.getElementById("status");
@@ -3331,6 +3416,7 @@ async function loadAll(ref, partial) {
   if (hold.status === "fulfilled") HOLD_ROWS = hold.value;
   if (!partial || (HOLD_ROWS && FUT_ROWS)) renderHedge();
   if (etf.status === "fulfilled") { ETF_ROWS = etf.value; renderEtfFut(); }
+  try { renderInstSummary(); } catch (e) { console.error(e); }
   try {
     if (CSV_TEXT["txo_skew.json"]) {
       SKEW_DATA = JSON.parse(CSV_TEXT["txo_skew.json"]);
@@ -3350,7 +3436,7 @@ async function loadAll(ref, partial) {
 async function firstLoad() {
   let t = location.hash.slice(1);
   if (!t) { try { t = localStorage.getItem("tab") || ""; } catch (e) {} }
-  const first = TAB_FILES[t] || TAB_FILES.options;
+  const first = TAB_FILES[t] || TAB_FILES.settle;
   await Promise.allSettled(first.map(fetchText));
   try { await loadAll(null, true); } catch (e) { console.error(e); }
   await checkUpdate(true);
@@ -3427,7 +3513,7 @@ const TAB_INFO = {
   options: { src: ["txo", "strike"], note: "交易日約 15:00（期交所公布後自動更新）" },
   settle: { src: ["txo", "strike", "txm", "taiex"], note: "週二、週四約 15:00 研判；週三、週五結算當天約 15:00 更新結果" },
   sentiment: { src: ["skew", "taiex_close"], note: "交易日約 15:00（期交所與加權指數公布後自動更新）" },
-  futures: { src: ["fut", "txm", "y631", "c685", "f675", "k663"], note: "期貨交易日約 15:00；正2 ETF 約 21:30（投信晚間公布持股）" },
+  futures: { src: ["fut", "txm", "spot", "hold", "taiex", "y631", "c685", "f675", "k663"], note: "期貨、現貨交易日約 15:00；正2 ETF、外資持股約 21:30" },
   spot: { src: ["spot"], note: "交易日約 15:00" },
   hedge: { src: ["hold", "fut", "taiex"], note: "交易日約 21:30（證交所公布外資持股後）；期貨部位約 15:00" },
   margin: { src: ["margin", "mtop", "taiex"], note: "交易日約 21:30（證交所公布融資後）" },
@@ -3441,9 +3527,12 @@ const lastDate = file => {
   const m = t.trimEnd().split("\n").pop().match(/^(\d{4})\/(\d{2})\/(\d{2})/);
   return m ? `${m[2]}/${m[3]}` : "";
 };
-const TAB_LIST = ["options", "settle", "sentiment", "futures", "spot", "hedge", "margin"];
+const TAB_LIST = ["settle", "sentiment", "options", "futures", "margin"];
+// 舊網址：現貨、避險趨勢已併入法人期現
+const TAB_ALIAS = { spot: ["futures", "spot"], hedge: ["futures", "hr"] };
+function resolveTab(t) { const a = TAB_ALIAS[t]; if (a) { setSubView(a[0], a[1]); return a[0]; } return t; }
 const isMobileLayout = () => window.innerWidth <= 1024;
-let CUR_TAB = "options";
+let CUR_TAB = "settle";
 let tabNavTarget = null, tabScrollEndTimer = null, tabInkRaf = 0;
 function renderFootNote(name) {
   const info = TAB_INFO[name || CUR_TAB]; if (!info) return;
@@ -3564,13 +3653,14 @@ setTheme(document.documentElement.dataset.theme || "dark");
 (function initTab() {
   let t = location.hash.slice(1);
   if (!t) { try { t = localStorage.getItem("tab") || ""; } catch (e) {} }
-  showTab(TAB_LIST.includes(t) ? t : "options", { instant: true });
+  t = resolveTab(t);
+  showTab(TAB_LIST.includes(t) ? t : "settle", { instant: true });
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => { if (isMobileLayout()) syncTabInk(); });
   }
 })();
 window.addEventListener("hashchange", () => {
-  const t = location.hash.slice(1);
+  const t = resolveTab(location.hash.slice(1));
   if (TAB_LIST.includes(t) && t !== CUR_TAB) showTab(t);
 });
 
