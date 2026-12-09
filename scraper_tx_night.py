@@ -54,7 +54,8 @@ def fetch(query):
     if shown != query:
         print(f"  {query}：頁面日期為 {shown}，不是交易日或尚未公布，略過")
         return None
-    s = re.search(r"(\d{4}/\d{1,2}/\d{1,2})\s*15:00\s*[~～-]\s*次日\s*0?5:00", r.text)
+    text = r.text.replace("&nbsp;", " ")      # 頁面寫「2026/12/08&nbsp;&nbsp;15:00~次日05:00」
+    s = re.search(r"(\d{4}/\d{1,2}/\d{1,2})\s*15:00\s*[~～-]\s*次日\s*0?5:00", text)
     if not s:
         print(f"  {query}：頁面不是盤後交易時段行情表，略過")
         return None
