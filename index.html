@@ -940,6 +940,13 @@
   .tab-panel[data-view] .trend-grid{ grid-template-columns:1fr; }
   .tab-panel[data-view] .trend-grid > .trend-inst{ border:none !important; margin-top:0 !important; padding:0 !important; }
   .tab-panel[data-view] .settle-grid{ grid-template-columns:1fr; }
+  /* 桌機：單一法人時，圖在左、表在右，避免圖被拉成全寬 */
+  @media (min-width:1025px){
+    .tab-panel[data-view] .trend-inst{ display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr); column-gap:32px; align-items:start; }
+    .tab-panel[data-view] .trend-inst > *{ grid-column:1; }
+    .tab-panel[data-view] .trend-inst > table, .tab-panel[data-view] .trend-inst > .table-scroll{ grid-column:2; grid-row:1 / span 3; margin-top:0; }
+    .tab-panel[data-view] .trend-inst > .clp-btn{ grid-column:2; grid-row:4; }
+  }
 
   /* 正2 ETF：合計放大，各檔精簡清單 */
   .etf-sum{ display:grid; grid-template-columns:minmax(130px, auto) minmax(0, 1fr); gap:6px 32px; align-items:center; margin-bottom:8px; }
