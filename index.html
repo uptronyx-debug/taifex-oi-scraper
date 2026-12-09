@@ -863,7 +863,13 @@
   .sg-title .card-head h2{ font-size:20px; }
 
   /* 分頁內切換列：導覽用（白底膠囊），和時段篩選（藍底）區分 */
-  .subnav-wrap{ position:sticky; top:52px; z-index:8; background:var(--bg); padding:6px 0 12px; margin:0 0 4px; }
+  .subnav-wrap{ position:sticky; top:var(--stick-2, 92px); z-index:8; background:var(--bg); padding:6px 0 10px; margin:0 0 4px; }
+  /* 電腦版：頁首（捲動後縮小）＋主分頁固定在上方，小分頁接在主分頁下方；手機版維持 APP 式框內捲動 */
+  @media (min-width:1025px){
+    .tabs{ position:sticky; top:var(--stick-1, 49px); z-index:45; background:var(--bg); }
+    html.ui2.is-scrolled header{ box-shadow:none; }
+    section.tab-panel, .sg-cockpit, .card, #trend, #strikeSection{ scroll-margin-top:calc(var(--stick-2, 92px) + 8px); }
+  }
   .subnav-wrap:empty{ display:none; }
   .subnav{ display:inline-flex; gap:2px; padding:3px; background:var(--surface-2); border-radius:10px; max-width:100%; overflow-x:auto; scrollbar-width:none; }
   .subnav::-webkit-scrollbar{ display:none; }
@@ -1053,7 +1059,20 @@
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('DOMContentLoaded', onScroll);
+  // 置頂高度：頁首縮小後的高度＋主分頁高度（字型或視窗改變時自動更新）
+  const setStick = () => {
+    const h = document.querySelector('header'), t = document.querySelector('.tabs');
+    if (!h || !t) return;
+    const root = document.documentElement.style;
+    root.setProperty('--stick-1', h.offsetHeight + 'px');
+    root.setProperty('--stick-2', (h.offsetHeight + t.offsetHeight) + 'px');
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    setStick();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(setStick); ro.observe(document.querySelector('header')); ro.observe(document.querySelector('.tabs')); }
+  });
 })();
+const stickTop = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stick-2')) || 92;
 </script>
 </head>
 <body>
@@ -1245,7 +1264,7 @@ function setSubView(tab, k) {
     const off = wrap.offsetTop;
     if (panel.scrollTop > off) panel.scrollTop = off;
   } else {
-    const top = wrap.getBoundingClientRect().top + window.scrollY - 56;
+    const top = wrap.getBoundingClientRect().top + window.scrollY - stickTop();
     if (window.scrollY > top) window.scrollTo(0, top);
   }
 }
@@ -3344,6 +3363,11 @@ function showTab(name, opts) {
     }
   } else {
     placeFooter(name);
+    const panel = document.getElementById("panel-" + name), tabs = document.querySelector(".tabs");
+    if (panel && tabs && !(opts && opts.instant)) {
+      const top = panel.getBoundingClientRect().top + window.scrollY - stickTop() - 4;
+      if (window.scrollY > top) window.scrollTo(0, Math.max(0, top));
+    }
   }
   if (name === "sentiment" && SKEW_DATA) {
     const wrap = document.getElementById("sgSyncCharts");
