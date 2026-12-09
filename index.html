@@ -2319,7 +2319,7 @@ function renderMargin() {
 
   const stats = `<div class="stat-grid three">
     ${statHtml("加權指數", idxChg, pct(idxChg), `${Math.round(anchor.taiex).toLocaleString()} → ${Math.round(last.taiex).toLocaleString()}`, false)}
-    ${statHtml("融資金額", amtChg, pct(amtChg), `${anchor.amt.toFixed(0)} → ${last.amt.toFixed(0)} 億`, false)}
+    ${statHtml("融資金額", amtChg, pct(amtChg), `${Math.round(anchor.amt).toLocaleString()} → ${Math.round(last.amt).toLocaleString()} 億`, false)}
     <div class="stat main"><div class="stat-label">減幅 ÷ 跌幅</div>
       <div class="stat-value" style="color:${ratio === null ? "inherit" : ratio >= 1 ? "var(--short)" : "var(--long)"}">${ratio === null ? "—" : ratio.toFixed(2) + " 倍"}</div>
       <div class="stat-delta">${ratio === null ? "指數未下跌" : ratio >= 1 ? "融資減幅較大" : "融資減幅較小"}</div></div>
@@ -2333,7 +2333,7 @@ function renderMargin() {
   const picker = `<div class="anchor-row">
     <label class="fld"><span>起算日</span>
       <select onchange="setMarginAnchor(this.value)">
-        <option value="" ${manual ? "" : "selected"}>自動：近期最高點 ${auto.date.slice(5)}</option>${opts}
+        <option value="" ${manual ? "" : "selected"}>近期最高點 ${auto.date.slice(5)}</option>${opts}
       </select></label>
     <label class="fld"><span>結算日</span>
       <select onchange="setMarginEnd(this.value)">
