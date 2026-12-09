@@ -440,7 +440,7 @@
   .lad.lad-head > span:first-child{ text-align:right; }
   .lad.lad-head > span:last-child{ text-align:right; }
   .lad.now > span:nth-child(2), .lad.line > span:nth-child(2){ color:inherit; font-size:13px; }
-  .lad-bar.lad-mid{ height:auto; display:flex; align-items:center; gap:6px; }
+  .lad-bar.lad-mid{ height:auto; display:flex; align-items:center; gap:8px; grid-column:3 / -1; }
   .lad.now .lad-mid i{ flex:1; width:auto; height:0; border-top:2px dashed var(--text-muted); border-radius:0; margin:0; }
   .lad-mid em{ min-width:0; font-family:'Noto Sans TC', sans-serif; font-size:12px; font-weight:500; color:var(--text-muted); white-space:nowrap; }
   .lad-bar{ height:8px; background:transparent; }
@@ -1783,7 +1783,7 @@ function renderSettle() {
   const inZone = p => up && dn && p <= up.k + basis && p >= dn.k + basis;
   // 每列：期貨換算價（排序依據）｜履約價或標記｜未平倉量
   const ladder = `<div class="ladder"><div class="lad lad-head"><span>期貨換算</span><span>履約價</span><span></span><span>未平倉（口）</span></div>${lad.map(r => {
-    if (r.kind === "now") return `<div class="lad now${inZone(r.p) ? " zone" : ""}"><b>${n0(r.p)}</b><span>目前價位</span><span class="lad-bar lad-mid"><i></i><em>${spot ? `加權（${cur.d.slice(5)}）${n0(spot)}` : "近月期貨"}</em><i></i></span><span class="lad-r"></span></div>`;
+    if (r.kind === "now") return `<div class="lad now${inZone(r.p) ? " zone" : ""}"><b>${n0(r.p)}</b><span>目前價位</span><span class="lad-bar lad-mid"><i></i><em>${spot ? `加權（${cur.d.slice(5)}）${n0(spot)}` : "近月期貨"}</em><i></i></span></div>`;
     if (r.kind === "hiLine" || r.kind === "loLine") return `<div class="lad line ${r.kind === "hiLine" ? "pos" : "neg"}"><b>${n0(r.p)}</b><span>${r.kind === "hiLine" ? "空方防線" : "多方防線"}</span><span class="lad-bar"><i></i></span><span class="lad-r"></span></div>`;
     const c = r.c;
     return `<div class="lad ${r.kind}${inZone(r.p) ? " zone" : ""}"><b>${n0(r.p)}</b><span>${r.kind === "call" ? "Call" : "Put"} ${n0(c.k)}</span>
