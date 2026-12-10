@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=6">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
-<meta name="theme-color" content="#1C1A17">
+<meta name="theme-color" content="#F3EEE3">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,7 +39,8 @@
       document.cookie = "ux_is_admin=; domain=.uptronyx.com; path=/; max-age=0; secure; samesite=lax";
     }
   } catch (e) {}
-  try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  // 預設淺色；只有自己按過切換才記住（舊的 "theme" 是開頁自動存的，不再採用）
+  try { const t = localStorage.getItem("theme_pick"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
   // 介面版本：?ui=2 預覽新版（記在 localStorage），?ui=1 切回
   try {
     const q = new URLSearchParams(location.search).get("ui");
@@ -415,14 +416,13 @@
   /* ===== 介面整理：減少框線、燈號精簡 ===== */
   header{ display:block; }
   .head-top{ display:flex; align-items:center; justify-content:space-between; flex-wrap:nowrap; gap:12px; }
-  .theme-toggle{
-    position:relative; display:inline-flex; padding:3px; gap:0; cursor:pointer;
-    background:var(--surface-2); border:1px solid var(--divider); border-radius:999px;
-    font-family:inherit; font-size:13px;
-  }
-  .tt-opt{ position:relative; z-index:1; padding:3px 12px; border-radius:999px; color:var(--text-muted); }
-  .theme-toggle[data-on="dark"] .tt-opt[data-v="dark"],
-  .theme-toggle[data-on="light"] .tt-opt[data-v="light"]{ background:var(--text); color:var(--bg); font-weight:600; }
+  /* 深淺切換：全站同款（深色時顯示太陽、淺色時顯示月亮） */
+  .theme-toggle{ height:29px; padding:0 9px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:none; background:var(--surface-2); color:var(--text-muted); cursor:pointer; flex:none; transition:background .15s, color .15s; }
+  .theme-toggle:hover{ color:var(--text); background:color-mix(in srgb, var(--surface-2) 80%, var(--text) 8%); }
+  .theme-toggle svg{ width:16px; height:16px; display:block; }
+  .theme-toggle .ic-moon{ display:none; }
+  :root[data-theme="light"] .theme-toggle .ic-sun{ display:none; }
+  :root[data-theme="light"] .theme-toggle .ic-moon{ display:block; }
 
   .tabs{ margin:0 0 20px; }
 
@@ -633,7 +633,7 @@
   .brand-name{ font-family:'Noto Serif TC', serif; font-weight:700; font-size:19px; color:var(--text); letter-spacing:.02em; white-space:nowrap; }
   .brand-icon{ width:26px; height:26px; display:block; flex-shrink:0; }
   @media (max-width:700px){
-    .home-link{ font-size:12px; } .head-right{ gap:6px; } .logo{ height:34px; } .tt-opt{ padding:3px 9px; font-size:12px; }
+    .home-link{ font-size:12px; } .head-right{ gap:6px; } .logo{ height:34px; }
     .brand-name{ font-size:16px; } .brand-icon{ width:22px; height:22px; }
   }
   /* ===== 置頂 Header（全站規則）：捲動後收合 ===== */
@@ -1253,8 +1253,8 @@ const stickTop = () => parseFloat(getComputedStyle(document.documentElement).get
       </h1>
       <div class="head-right">
         <a class="home-link" href="https://uptronyx.com/">← uptronyx.com</a>
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深色／淺色">
-          <span class="tt-opt" data-v="dark">深</span><span class="tt-opt" data-v="light">淺</span>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深淺色" title="切換深淺色">
+          <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="ic-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
         </button>
       </div>
     </div>
@@ -3844,19 +3844,19 @@ if (tabPagerEl) {
     onPagerSettle();
   });
 }
-function setTheme(t) {
+function setTheme(t, save) {
   document.documentElement.dataset.theme = t;
   const btn = document.getElementById("themeToggle");
   btn.dataset.on = t;
   btn.setAttribute("aria-pressed", t === "light" ? "true" : "false");
-  try { localStorage.setItem("theme", t); } catch (e) {}
+  if (save) { try { localStorage.setItem("theme_pick", t); } catch (e) {} }
   const tc = document.querySelector('meta[name="theme-color"]');
   if (tc) tc.content = t === "light" ? "#F3EEE3" : "#1C1A17";
   if (typeof syncTabInk === "function") syncTabInk();
 }
 document.getElementById("themeToggle").addEventListener("click", () =>
-  setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light"));
-setTheme(document.documentElement.dataset.theme || "dark");
+  setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light", true));
+setTheme(document.documentElement.dataset.theme || "light");
 setupFooters();
 (function initTab() {
   let t = location.hash.slice(1);
