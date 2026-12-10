@@ -174,11 +174,12 @@ def day_metrics(d, chain, tenor=TENOR):
 
 
 def realized_vol(closes, i, n=5):
-    """closes: 加權指數收盤序列；第 i 天的 n 日 RV（年化 %）＝ 日對數報酬標準差（母體）× √252"""
+    """closes: 加權指數收盤序列；第 i 天的 n 日 RV（年化 %）＝ 日對數報酬的零均值均方根（RMS，不扣平均）× √252
+    2026-12-10 起由「去平均的母體標準差」改為零均值 RMS（_看盤交接 第 10 列）：窗口只有 5 天時，去平均會把單邊漲跌的幅度扣掉。"""
     if i < n:
         return None
     rets = [math.log(closes[j] / closes[j - 1]) for j in range(i - n + 1, i + 1)]
-    return st.pstdev(rets) * math.sqrt(252) * 100
+    return math.sqrt(sum(x * x for x in rets) / n) * math.sqrt(252) * 100
 
 
 def gauge(days):

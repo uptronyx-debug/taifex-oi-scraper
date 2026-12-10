@@ -3436,7 +3436,7 @@ function sgHelpHtml() {
   <table>
     <thead><tr><th>名稱</th><th>說明</th></tr></thead>
     <tbody>
-      <tr><td>RV（5 日）</td><td>加權指數近 5 個交易日日報酬（ln 今收／昨收）的標準差 × √252，以年化百分比表示，代表近期實際波動，單位與 IV 相同</td></tr>
+      <tr><td>RV（5 日）</td><td>加權指數近 5 個交易日日報酬（ln 今收／昨收）的均方根（不扣平均）× √252，以年化百分比表示，代表近期實際波動，單位與 IV 相同</td></tr>
       <tr><td>IV/RV</td><td>ATM IV ÷ RV。大於 1：隱含波動高於近期實際波動，屬常態（${since ? since + " 起" : ""}中位數約 ${mIvrv == null ? "—" : mIvrv.toFixed(1)}）；小於 1：近期實際波動高於隱含波動，多見於急漲急跌期間</td></tr>
     </tbody>
   </table>
