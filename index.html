@@ -1206,6 +1206,9 @@
     .tab-panel{ display:flex !important; flex-direction:column; }
     .tab-panel > *{ flex-shrink:0; }
     .tab-panel > footer{ margin-top:auto; padding-top:34px; }
+    /* 左右滑時不要閃出各分頁的上下捲軸（畫面中間那條線） */
+    .tab-panel{ scrollbar-width:none; }
+    .tab-panel::-webkit-scrollbar{ display:none; }
   }
   /* 玩波動（手機）：刻度 → 走勢圖 → 六個指標 → 微笑曲線，長按走勢圖時上下的數字都看得到 */
   @media (max-width:860px){
