@@ -131,18 +131,20 @@ def _merge(cand):
     return groups
 
 
-def _label(g):
+def _label(g, px):
+    """來源說明：履約價與顯示價位相同時不重複寫履約價；多個來源用「、」分隔"""
     names = [x["name"] for x in sorted(g, key=lambda x: PRIO[x["kind"]]) if x["kind"] != "oi"]
     for cp in ("C", "P"):
         oi = sorted([x for x in g if x["kind"] == "oi" and x["cp"] == cp], key=lambda x: -x["oi"])
         if not oi:
             continue
         top = oi[0]
-        nm = "%s 未平倉%s %s（%s 口）" % ("Call" if cp == "C" else "Put", "最大" if top["max"] else "", f"{top['px']:,.0f}", f"{top['oi']:,}")
+        strike = "" if abs(top["px"] - round(px)) < 0.5 else f" {top['px']:,.0f}"
+        nm = "%s%s %s未平倉 %s 口" % ("Call" if cp == "C" else "Put", strike, "最大" if top["max"] else "", f"{top['oi']:,}")
         if len(oi) > 1:
-            nm += " 等 %d 檔" % len(oi)
+            nm += "（附近共 %d 檔）" % len(oi)
         names.append(nm)
-    return "＋".join(names)
+    return "、".join(names)
 
 
 def night_of(D, C):
@@ -189,7 +191,7 @@ def ladder(tx, sk, D, chain, tab, night=None):
         up = px > C
         k = abs(math.log(px / C)) / s1
         out.append({"px": round(px), "up": up, "dist": round(px - C), "pct": round((px / C - 1) * 100, 2),
-                    "src": _label(g), "kinds": sorted({x["kind"] for x in g}, key=PRIO.get),
+                    "src": _label(g, px), "kinds": sorted({x["kind"] for x in g}, key=PRIO.get),
                     "touch": round(_interp(tab["up_touch" if up else "dn_touch"], k) * 100, 1),
                     "close": round(_interp(tab["up_close" if up else "dn_close"], k) * 100, 1)})
     ups = sorted([x for x in out if x["up"]], key=lambda x: x["px"])[:PER_SIDE]
