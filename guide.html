@@ -57,7 +57,7 @@
   code, .num{ font-family:'Roboto Mono', monospace; font-size:.95em; }
   .formula{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 14px; max-width:46em; font-family:'Roboto Mono', 'Noto Sans TC', monospace; font-size:14.5px; }
   .cta{ display:inline-block; margin-top:14px; padding:8px 18px; border-radius:999px; background:var(--accent); color:var(--bg); text-decoration:none; font-weight:700; }
-  footer{ margin-top:48px; padding-top:14px; border-top:1px solid var(--line); text-align:center; font-size:13px; color:var(--muted); display:flex; gap:18px; justify-content:center; flex-wrap:wrap; }
+  footer{ margin-top:48px; padding-top:14px; text-align:center; font-size:13px; color:var(--muted); display:flex; gap:18px; justify-content:center; flex-wrap:wrap; }
   footer a{ color:var(--muted); }
   footer{ align-items:center; gap:4px 10px; }
 
@@ -71,6 +71,7 @@
     .sig-dots i:nth-child(4) { background: #C8402E; } .sig-dots i:nth-child(5) { background: #3E7B4F; }
     .sig-name { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; letter-spacing: 0.06em; color: var(--text); }
     .sig-copy { color: var(--muted); }
+    .sig-legal { border: 0; background: none; padding: 0; font: inherit; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   @media (max-width:700px){ .wrap{ padding:10px 16px 28px; } h1{ font-size:25px; } h2{ font-size:20px; } body{ font-size:15px; } }
 </style>
 </head>
@@ -208,7 +209,8 @@
 </table>
 <a class="cta" href="/">開啟期權玩家</a>
 </main>
-<footer><span class="sig-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b class="sig-name">小饞喵實驗室</b><span class="sig-copy">uptronyx.com © <span id="cpYear">2026</span></span></footer>
+<footer><span class="sig-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b class="sig-name">小饞喵實驗室</b><span class="sig-copy">uptronyx.com © <span id="cpYear">2026</span></span><button type="button" class="sig-legal" data-ux-legal>免責聲明</button></footer>
+<script defer src="/ux-legal.js?v=1" data-docs="d-general,d-invest,d-misc"></script>
 </div>
 <script>
   (function () { var y = new Date().getFullYear(); document.getElementById("cpYear").textContent = y > 2026 ? "2026-" + y : "2026"; })();

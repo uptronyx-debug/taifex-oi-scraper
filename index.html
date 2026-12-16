@@ -648,6 +648,7 @@
     .sig-dots i:nth-child(4) { background: #C8402E; } .sig-dots i:nth-child(5) { background: #3E7B4F; }
     .sig-name { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; letter-spacing: 0.06em; color: var(--text); }
     .sig-copy { color: var(--text-muted); }
+    .sig-legal { border: 0; background: none; padding: 0; font: inherit; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .brand-compact{ display:none; }
   .brand-name{ font-family:'Noto Serif TC', serif; font-weight:700; font-size:19px; color:var(--text); letter-spacing:.02em; white-space:nowrap; }
   .brand-icon{ width:26px; height:26px; display:block; flex-shrink:0; }
@@ -1334,7 +1335,7 @@ const stickTop = () => parseFloat(getComputedStyle(document.documentElement).get
     <details class="foot-src"><summary>資料來源</summary><div class="src-note"></div></details>
     <div class="foot-meta"><span class="update-note"></span><span class="last-checked"></span></div>
     <div class="foot-meta visit-row" style="display:none;">瀏覽 <span class="visit-count"></span> 次</div>
-    <div class="foot-copy"><span class="sig-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b class="sig-name">小饞喵實驗室</b><span class="sig-copy">uptronyx.com © <span class="cp-year">2026</span></span></div>
+    <div class="foot-copy"><span class="sig-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b class="sig-name">小饞喵實驗室</b><span class="sig-copy">uptronyx.com © <span class="cp-year">2026</span></span><button type="button" class="sig-legal" data-ux-legal>免責聲明</button></div>
   </footer>
 
 </div>
@@ -3981,6 +3982,7 @@ window.addEventListener("hashchange", () => {
 })();
 </script>
 <script defer src="https://api.uptronyx.com/t.js"></script>
+<script defer src="/ux-legal.js?v=1" data-docs="d-general,d-invest,d-misc"></script>
 <script defer src="/a2hs.js?v=2" data-name="期權玩家" data-icon="/apple-touch-icon.png?v=6" data-bottom="92"></script>
 </body>
 </html>
