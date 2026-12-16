@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>期權玩家｜uptronyx</title>
+<title>期權玩家｜小饞喵實驗室</title>
 <meta name="description" content="台指選擇權與期貨籌碼，盤後自動更新。">
 <link rel="canonical" href="https://options.uptronyx.com/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="期權玩家">
-<meta property="og:title" content="期權玩家｜uptronyx">
+<meta property="og:site_name" content="小饞喵實驗室">
+<meta property="og:title" content="期權玩家｜小饞喵實驗室">
 <meta property="og:description" content="台指選擇權與期貨籌碼，盤後自動更新。">
 <meta property="og:url" content="https://options.uptronyx.com/">
 <meta property="og:image" content="https://options.uptronyx.com/og.png?v=3">
@@ -572,12 +572,6 @@
     padding:8px 16px; border-radius:999px; background:var(--text); color:var(--bg); font-size:13px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; }
   .share-toast.on{ opacity:1; transform:translate(-50%, 0); }
   @media (min-width:1025px){ .share-toast{ bottom:40px; } }
-  /* 加到主畫面的固定入口（頁尾；只在手機瀏覽器、尚未加入時顯示，由 a2hs.js 控制） */
-  .foot-a2hs{ display:inline-flex; align-items:center; gap:6px; align-self:flex-start; margin:10px 0 2px; padding:6px 14px 6px 10px;
-    border:1px solid var(--accent-border, var(--divider)); border-radius:999px; background:transparent; color:var(--text);
-    font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
-  .foot-a2hs[hidden]{ display:none; }
-  .foot-a2hs svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   /* 圖表浮水印：截圖時帶著網址；用實心淡色，不用透明度 */
   :root{ --wm-c:color-mix(in srgb, var(--text) 26%, var(--bg)); }
   /* 圖表：放在繪圖區中央、線條下方；表格類（履約價分佈、價位梯）放右下角 */
@@ -643,6 +637,17 @@
   .head-right{ display:flex; align-items:center; gap:14px; flex-shrink:0; }
   .home-link{ font-size:14px; color:var(--text-muted); text-decoration:none; white-space:nowrap; }
   .home-link:hover{ color:var(--text); }
+
+    /* 小饞喵實驗室共用：右上角圖示（回主站、加到主畫面）、署名頁尾（2026-12-16） */
+    .ux-ic svg { width: 17px; height: 17px; display: block; overflow: visible; }
+    .ux-ic .ic-a2hs { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ux-ic[hidden] { display: none !important; }
+    .sig-dots { display: inline-flex; gap: 3px; }
+    .sig-dots i { width: 7px; height: 7px; border-radius: 2px; display: block; }
+    .sig-dots i:nth-child(1) { background: #24426E; } .sig-dots i:nth-child(2) { background: #D9A521; } .sig-dots i:nth-child(3) { background: #7E5228; }
+    .sig-dots i:nth-child(4) { background: #C8402E; } .sig-dots i:nth-child(5) { background: #3E7B4F; }
+    .sig-name { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; letter-spacing: 0.06em; color: var(--text); }
+    .sig-copy { color: var(--text-muted); }
   .brand-compact{ display:none; }
   .brand-name{ font-family:'Noto Serif TC', serif; font-weight:700; font-size:19px; color:var(--text); letter-spacing:.02em; white-space:nowrap; }
   .brand-icon{ width:26px; height:26px; display:block; flex-shrink:0; }
@@ -1037,7 +1042,7 @@
   .src-note{ padding:2px 0 4px 1.5em; }
   .src-note a{ display:block; width:fit-content; color:var(--text-muted); text-underline-offset:2px; }
   .foot-meta{ font-variant-numeric:tabular-nums; }
-  .foot-copy{ justify-content:center; text-align:center; margin-top:10px; gap:18px; }
+  .foot-copy{ justify-content:center; align-items:center; text-align:center; margin-top:10px; gap:4px 10px; }
 
   @media (max-width:1024px){
     .subnav-wrap{ top:0; margin:0 -2px 2px; padding:8px 2px 10px; }
@@ -1274,7 +1279,8 @@ const stickTop = () => parseFloat(getComputedStyle(document.documentElement).get
         </span>
       </h1>
       <div class="head-right">
-        <a class="home-link" href="https://uptronyx.com/">← uptronyx.com</a>
+        <a class="theme-toggle ux-ic" href="https://uptronyx.com/" aria-label="小饞喵實驗室首頁" title="小饞喵實驗室首頁"><svg viewBox="0 0 400 400" aria-hidden="true"><g transform="translate(200 200) scale(1.25) translate(-200 -200)"><rect x="78" y="238" width="52" height="52" rx="10" fill="#24426E"/><rect x="142" y="198" width="52" height="52" rx="10" fill="#7E5228"/><rect x="206" y="158" width="52" height="52" rx="10" fill="#3E7B4F"/><rect x="270" y="108" width="52" height="52" rx="10" fill="#D9A521"/><rect x="206" y="238" width="52" height="52" rx="10" fill="none" stroke="currentColor" stroke-width="10" opacity="0.45"/><rect x="270" y="182" width="52" height="52" rx="10" fill="#C8402E"/></g></svg></a>
+        <button type="button" class="theme-toggle ux-ic" data-a2hs hidden aria-label="加到主畫面" title="加到主畫面"><svg class="ic-a2hs" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg></button>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="切換深淺色" title="切換深淺色">
           <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="ic-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
         </button>
@@ -1328,8 +1334,7 @@ const stickTop = () => parseFloat(getComputedStyle(document.documentElement).get
     <details class="foot-src"><summary>資料來源</summary><div class="src-note"></div></details>
     <div class="foot-meta"><span class="update-note"></span><span class="last-checked"></span></div>
     <div class="foot-meta visit-row" style="display:none;">瀏覽 <span class="visit-count"></span> 次</div>
-    <button type="button" class="foot-a2hs" data-a2hs hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg>加到主畫面</button>
-    <div class="foot-copy"><span>uptronyx.com © <span class="cp-year">2026</span></span><a href="mailto:hi@uptronyx.com">hi@uptronyx.com</a></div>
+    <div class="foot-copy"><span class="sig-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b class="sig-name">小饞喵實驗室</b><span class="sig-copy">uptronyx.com © <span class="cp-year">2026</span></span></div>
   </footer>
 
 </div>

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>期權玩家指標說明｜uptronyx</title>
+<title>期權玩家指標說明｜小饞喵實驗室</title>
 <meta name="description" content="期權玩家的計算方式：台指選擇權結算推估（法人四格）、價位梯的歷史碰到率、恐慌與 FOMO 情緒刻度，以及法人期現、融資各項數據的來源與更新時間。">
 <link rel="canonical" href="https://options.uptronyx.com/guide">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="期權玩家">
-<meta property="og:title" content="期權玩家指標說明｜uptronyx">
+<meta property="og:site_name" content="小饞喵實驗室">
+<meta property="og:title" content="期權玩家指標說明｜小饞喵實驗室">
 <meta property="og:description" content="結算推估、價位梯、情緒刻度的計算方式與資料來源。">
 <meta property="og:url" content="https://options.uptronyx.com/guide">
 <meta property="og:image" content="https://options.uptronyx.com/og.png?v=3">
@@ -59,6 +59,18 @@
   .cta{ display:inline-block; margin-top:14px; padding:8px 18px; border-radius:999px; background:var(--accent); color:var(--bg); text-decoration:none; font-weight:700; }
   footer{ margin-top:48px; padding-top:14px; border-top:1px solid var(--line); text-align:center; font-size:13px; color:var(--muted); display:flex; gap:18px; justify-content:center; flex-wrap:wrap; }
   footer a{ color:var(--muted); }
+  footer{ align-items:center; gap:4px 10px; }
+
+    /* 小饞喵實驗室共用：右上角圖示（回主站、加到主畫面）、署名頁尾（2026-12-16） */
+    .ux-ic svg { width: 17px; height: 17px; display: block; overflow: visible; }
+    .ux-ic .ic-a2hs { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .ux-ic[hidden] { display: none !important; }
+    .sig-dots { display: inline-flex; gap: 3px; }
+    .sig-dots i { width: 7px; height: 7px; border-radius: 2px; display: block; }
+    .sig-dots i:nth-child(1) { background: #24426E; } .sig-dots i:nth-child(2) { background: #D9A521; } .sig-dots i:nth-child(3) { background: #7E5228; }
+    .sig-dots i:nth-child(4) { background: #C8402E; } .sig-dots i:nth-child(5) { background: #3E7B4F; }
+    .sig-name { font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 700; letter-spacing: 0.06em; color: var(--text); }
+    .sig-copy { color: var(--muted); }
   @media (max-width:700px){ .wrap{ padding:10px 16px 28px; } h1{ font-size:25px; } h2{ font-size:20px; } body{ font-size:15px; } }
 </style>
 </head>
@@ -196,7 +208,7 @@
 </table>
 <a class="cta" href="/">開啟期權玩家</a>
 </main>
-<footer><span>uptronyx.com © <span id="cpYear">2026</span></span><a href="mailto:hi@uptronyx.com">hi@uptronyx.com</a></footer>
+<footer><span class="sig-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b class="sig-name">小饞喵實驗室</b><span class="sig-copy">uptronyx.com © <span id="cpYear">2026</span></span></footer>
 </div>
 <script>
   (function () { var y = new Date().getFullYear(); document.getElementById("cpYear").textContent = y > 2026 ? "2026-" + y : "2026"; })();
