@@ -1512,17 +1512,35 @@ function buildSeries(allRows, institution, dates) {
 
 // ================= 圖表查價（滑過／點擊顯示數值） =================
 // pts: [{ x, html, marks: [{ y, color }] }]，x / y 為 SVG viewBox 座標
+// 上下疊放要對齊的圖：render 時設定 CHART_ALIGN = { padL, padR }，圖表改用這組邊界，且每天放在格子正中間
+let CHART_ALIGN = null;
+const alignPads = (padL, padR) => CHART_ALIGN ? [CHART_ALIGN.padL, CHART_ALIGN.padR] : [padL, padR];
+const slotX = (padL, plotW, n) => i => padL + (i + 0.5) * plotW / n;
 function tipWrap(svg, W, H, pts) {
   const data = encodeURIComponent(JSON.stringify({ W, H, pts }));
   return `<div class="chartbox" data-tip="${data}">${svg}<div class="tip"></div></div>`;
 }
+const tipData = box => box._tip || (box._tip = JSON.parse(decodeURIComponent(box.dataset.tip)));
+const tipKey = p => p.k || (p.k = ((/<div class="td">([^<]*)<\/div>/.exec(p.html) || [])[1] || ""));
+// 標了 sync-x 的卡片（外資期貨、正2 ETF）：上下兩張圖查價時一起停在同一天
+const tipGroup = box => { const c = box.closest(".card.sync-x"); return c ? [...c.querySelectorAll(".chartbox")].filter(o => o !== box) : []; };
 function tipShow(box, clientX) {
-  const d = box._tip || (box._tip = JSON.parse(decodeURIComponent(box.dataset.tip)));
-  const svg = box.querySelector("svg"), tip = box.querySelector(".tip");
-  const rect = svg.getBoundingClientRect();
+  const d = tipData(box);
+  const rect = box.querySelector("svg").getBoundingClientRect();
   const vx = (clientX - rect.left) * d.W / rect.width;
   let k = 0, best = Infinity;
   d.pts.forEach((p, i) => { const dd = Math.abs(p.x - vx); if (dd < best) { best = dd; k = i; } });
+  tipShowIdx(box, k);
+  const key = tipKey(d.pts[k]);
+  if (key) tipGroup(box).forEach(o => {
+    const j = tipData(o).pts.findIndex(q => tipKey(q) === key);
+    if (j >= 0) tipShowIdx(o, j); else tipHide(o);
+  });
+}
+function tipShowIdx(box, k) {
+  const d = tipData(box);
+  const svg = box.querySelector("svg"), tip = box.querySelector(".tip");
+  const rect = svg.getBoundingClientRect();
   const p = d.pts[k];
   let layer = svg.querySelector(".tip-layer");
   if (!layer) { layer = document.createElementNS("http://www.w3.org/2000/svg", "g"); layer.setAttribute("class", "tip-layer"); svg.appendChild(layer); }
@@ -1545,7 +1563,8 @@ document.addEventListener("pointermove", e => { const b = e.target.closest && e.
 let chartTap = null;
 document.addEventListener("pointerdown", e => {
   const b = e.target.closest && e.target.closest(".chartbox");
-  document.querySelectorAll(".chartbox.tipping").forEach(x => { if (x !== b) tipHide(x); });
+  const keep = b ? [b, ...tipGroup(b)] : [];
+  document.querySelectorAll(".chartbox.tipping").forEach(x => { if (!keep.includes(x)) tipHide(x); });
   if (!b) { chartTap = null; return; }
   if (e.pointerType === "mouse") { tipShow(b, e.clientX); chartTap = null; }
   else chartTap = { id: e.pointerId, b, x: e.clientX, y: e.clientY };
@@ -1592,9 +1611,16 @@ document.addEventListener("touchstart", e => {
   const b = e.target.closest && e.target.closest(".chartbox");
   if (!b || b._lpBound) return;
   b._lpBound = true;
-  bindLongPress(b, x => { document.querySelectorAll(".chartbox.tipping").forEach(o => { if (o !== b) tipHide(o); }); tipShow(b, x); });
+  bindLongPress(b, x => { const keep = [b, ...tipGroup(b)]; document.querySelectorAll(".chartbox.tipping").forEach(o => { if (!keep.includes(o)) tipHide(o); }); tipShow(b, x); });
 }, { capture: true, passive: true });
-document.addEventListener("pointerout", e => { const b = e.target.closest && e.target.closest(".chartbox"); if (b && e.pointerType === "mouse" && !b.contains(e.relatedTarget)) tipHide(b); });
+document.addEventListener("pointerout", e => {
+  const b = e.target.closest && e.target.closest(".chartbox");
+  if (!b || e.pointerType !== "mouse" || b.contains(e.relatedTarget)) return;
+  const to = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".chartbox");
+  const grp = [b, ...tipGroup(b)];
+  if (to && grp.includes(to)) return;   // 移到同一組的另一張圖，交給 pointermove
+  grp.forEach(tipHide);
+});
 const tipRow = (label, val, color) => `<div class="tr"><span class="tk"${color ? ` style="color:${color}"` : ""}>${label}</span><b>${val}</b></div>`;
 
 function lineChartSvg(series, labels) {
@@ -1897,7 +1923,8 @@ const chartW = () => Math.max(300, Math.min(900, document.querySelector(".wrap")
 // 正負值的長條圖（紅正綠負），labels 為日期
 function barChartSvg(values, labels, fmt) {
   fmt = fmt || (v => fmtYi2(v));
-  const width = chartW(), height = chartW() < 500 ? 140 : 170, padL = 46, padR = 6, padT = 8, padB = 18;
+  const width = chartW(), height = chartW() < 500 ? 140 : 170, padT = 8, padB = 18;
+  const [padL, padR] = alignPads(46, 6);
   const plotW = width - padL - padR, plotH = height - padT - padB;
   const ma = Math.max(...values.map(v => Math.abs(v)), 1e-9);
   const T = niceTicks(-ma, ma, 4), maxAbs = Math.max(-T.lo, T.hi), fa = axisNum(T.step);
@@ -1913,7 +1940,7 @@ function barChartSvg(values, labels, fmt) {
   const step = Math.ceil(values.length / Math.max(3, Math.floor(width / 75)));
   const showLbl = (i, n) => i === n - 1 || (i % step === 0 && n - 1 - i >= step * 0.75);
   const xl = labels.map((l, i) => showLbl(i, labels.length)
-    ? `<text x="${(i === labels.length - 1 ? width - padR : padL + i * bw + bw / 2).toFixed(1)}" y="${height - 4}" font-size="10" fill="var(--text-muted)" text-anchor="${i === labels.length - 1 ? "end" : "middle"}">${xLab(l, labels)}</text>` : "").join("");
+    ? `<text x="${(i === labels.length - 1 && !CHART_ALIGN ? width - padR : padL + i * bw + bw / 2).toFixed(1)}" y="${height - 4}" font-size="10" fill="var(--text-muted)" text-anchor="${i === labels.length - 1 ? "end" : "middle"}">${xLab(l, labels)}</text>` : "").join("");
   const grid = T.ticks.filter(v => Math.abs(v) <= maxAbs + 1e-9).map(v => {
     const yy = y0 - v * scale;
     return `<line x1="${padL}" y1="${yy}" x2="${width - padR}" y2="${yy}" stroke="${v === 0 ? "var(--text-muted)" : "var(--divider)"}" stroke-width="1"/>
@@ -1962,7 +1989,8 @@ function barCumSvg(values, cum, labels, fmt) {
 // 淨部位折線（可為負值），含 0 軸
 function netLineSvg(values, labels, fmt, fixedColor, fmtAxis) {
   fmt = fmt || (v => Math.round(v).toLocaleString());
-  const width = chartW(), height = chartW() < 500 ? 140 : 170, padL = 54, padR = 10, padT = 8, padB = 18;
+  const width = chartW(), height = chartW() < 500 ? 140 : 170, padT = 8, padB = 18;
+  const [padL, padR] = alignPads(54, 10);
   const plotW = width - padL - padR, plotH = height - padT - padB;
   const T = niceTicks(Math.min(...values), Math.max(...values), 4);
   const lo = T.lo, hi = T.hi;
@@ -1970,7 +1998,7 @@ function netLineSvg(values, labels, fmt, fixedColor, fmtAxis) {
   const pctAxis = fmtAxis && /%\s*$/.test(String(fmtAxis(1)));
   fmtAxis = v => fa0(v) + (pctAxis ? "%" : "");
   const n = values.length;
-  const x = i => padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+  const x = CHART_ALIGN ? slotX(padL, plotW, n) : (i => padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW));
   const y = v => padT + (hi - v) / (hi - lo) * plotH;
   const path = values.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" ");
   const last = values[n - 1];
@@ -2281,10 +2309,13 @@ function renderFutures(rows) {
   let lastIdx = null;
   const firstIdx = (per.map(x => tai[x]).find(v => v) || 0);
   const idxArr = per.map(x => (lastIdx = tai[x] || lastIdx || firstIdx));
+  CHART_ALIGN = { padL: 60, padR: 50 };   // 上下兩張圖 X 軸對齊
   const overlay = dualLineSvg(per.map(series), idxArr, per,
     isVol ? (v => fmtInt(v) + " 口") : (v => fmtYi2(v) + " 億"), v => Math.round(v).toLocaleString(), lineColor, "var(--text-muted)", "外資淨未平倉", "加權指數",
     i => isVol ? tipRow("淨金額", fmtYi2(val(per[i], "foreign")) + " 億") : tipRow("淨口數", fmtInt(vol(per[i], "foreign")) + " 口"),
     v => Math.round(v).toLocaleString(), v => Math.round(v).toLocaleString());
+  const barsSvg = barChartSvg(changes, per, FUT_MODE === "vol" ? (v => fmtInt(v) + " 口") : (v => fmtYi2(v) + " 億"));
+  CHART_ALIGN = null;
   const unitSeg = `<div class="seg"><button class="${isVol ? "on" : ""}" onclick="setFutMode('vol')">口</button><button class="${isVol ? "" : "on"}" onclick="setFutMode('val')">億</button></div>`;
 
   const last10 = dates.slice(-20).reverse();
@@ -2297,7 +2328,7 @@ function renderFutures(rows) {
     return `<tr><td>${x.slice(5)}</td>${td(vol(x, "foreign"))}<td class="${signCls(chg)}">${chg === null ? "—" : fmtInt(chg)}</td><td class="hide-m ${signCls(val(x, "foreign"))}">${fmtYi2(val(x, "foreign"))}</td>${mtd(ms[0])}${mtd(ms[1])}</tr>`;
   }).join("");
 
-  box.innerHTML = `<div class="card">
+  box.innerHTML = `<div class="card sync-x">
     ${cardHead("外資大台未平倉", d, "紅為淨多、綠為淨空")}
     ${stats}
     ${periodHead("外資淨未平倉", "fut", per)}
@@ -2310,7 +2341,7 @@ function renderFutures(rows) {
     </div>
     ${overlay}
     <div class="chart-title">每日增減（${unit}）</div>
-    ${barChartSvg(changes, per, FUT_MODE === "vol" ? (v => fmtInt(v) + " 口") : (v => fmtYi2(v) + " 億"))}
+    ${barsSvg}
     <div class="table-scroll"><table class="trend-table">
       <thead><tr><th>日期</th><th>外資淨OI(口)</th><th>增減(口)</th><th class="hide-m">淨金額(億)</th><th>近月(口)</th><th>次月(口)</th></tr></thead>
       <tbody>${tableRows}</tbody>
@@ -2353,14 +2384,16 @@ function renderEtfFut() {
     <div class="etf-list"><div class="etf-row etf-hd"><span>各檔</span><span>口數</span><span>較前日</span></div>${ETF_LIST.map(etfRow).join("")}</div>
   </div>`;
 
-  const lastFull = inPeriod(full, "etf");
+  const last = inPeriod(dates, "etf");
+  const lastFull = last.filter(x => full.includes(x));
+  CHART_ALIGN = { padL: 60, padR: 12 };   // 上下兩張圖用同一組日期、X 軸對齊
   const totalChart = lastFull.length >= 2
     ? `<div class="chart-title">四檔合計（口）</div>
-       ${netLineSvg(lastFull.map(total), lastFull, v => fmtInt(v).replace("+", "") + " 口", "var(--long)", v => Math.round(v).toLocaleString())}`
+       ${multiLineSvg([{ name: "四檔合計", color: "var(--long)", values: last.map(x => full.includes(x) ? total(x) : null) }], last, v => Math.round(v).toLocaleString() + " 口")}`
     : `<div class="note" style="margin:10px 0">合計自 ${(full[0] || d).slice(5)} 起逐日累積（元大、富邦、國泰僅公布當日持股，群益已補齊歷史）</div>`;
-  const last = inPeriod(dates, "etf");
   const perChart = `${periodHead("各檔口數", "etf", last)}
     ${multiLineSvg(ETF_LIST.map(e => ({ name: e.code, color: e.color, values: last.map(x => by[x][e.code] ?? null) })), last, v => Math.round(v).toLocaleString() + " 口")}`;
+  CHART_ALIGN = null;
 
   const cell = v => `<td>${v === undefined ? "—" : v.toLocaleString()}</td>`;
   const tr = dates.slice(-20).reverse().map(x => {
@@ -2370,7 +2403,7 @@ function renderEtfFut() {
     return `<tr><td>${x.slice(5)}</td>${cell(t)}<td class="${signCls(chg)}">${chg === null ? "—" : fmtInt(chg)}</td>${ETF_LIST.map(e => cell(by[x][e.code])).join("")}</tr>`;
   }).join("");
 
-  box.innerHTML = `<div class="card">
+  box.innerHTML = `<div class="card sync-x">
     ${cardHead("正2 ETF 大台多單", d, "四檔正 2 ETF 持有的臺股期貨口數（不含股票期貨）")}
     ${stats}
     ${perChart}
@@ -2545,13 +2578,14 @@ function multiLineSvg(seriesList, labels, fmt) {
   // fmt 未給：數值為比例，軸與提示顯示 %，並含 0 軸；給了 fmt：一般數值，不強制含 0，null 值斷開
   const isPct = !fmt;
   fmt = fmt || pct;
-  const width = chartW(), height = chartW() < 500 ? 160 : 190, padL = isPct ? 46 : 54, padR = 10, padT = 10, padB = 18;
+  const width = chartW(), height = chartW() < 500 ? 160 : 190, padT = 10, padB = 18;
+  const [padL, padR] = alignPads(isPct ? 46 : 54, 10);
   const plotW = width - padL - padR, plotH = height - padT - padB;
   const all = seriesList.flatMap(s => s.values).filter(v => v !== null && v !== undefined);
   const T = niceTicks(isPct ? Math.min(...all, 0) : Math.min(...all), isPct ? Math.max(...all, 0) : Math.max(...all), 4);
   const lo = T.lo, hi = T.hi;
   const n = labels.length;
-  const x = i => padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+  const x = CHART_ALIGN ? slotX(padL, plotW, n) : (i => padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW));
   const y = v => padT + (hi - v) / (hi - lo) * plotH;
   const axis = isPct ? axisPct(T.step) : axisNum(T.step);
   const grid = T.ticks.map(v =>
@@ -2816,9 +2850,9 @@ function dualLineSvg(a, b, labels, fmtA, fmtB, colorA, colorB, nameA, nameB, ext
   axisB = (fb => v => fb(v) + (uB === "%" ? "%" : ""))(axisNum(TB.step));
   const tw = (f, T) => Math.max(...T.ticks.map(v => String(f(v)).length)) * 6.2 + 8;
   const width = chartW(), height = chartW() < 500 ? 170 : 210, padT = 10, padB = 18;
-  const padL = Math.max(42, tw(axisA, TA)), padR = Math.max(46, tw(axisB, TB));
+  const [padL, padR] = alignPads(Math.max(42, tw(axisA, TA)), Math.max(46, tw(axisB, TB)));
   const plotW = width - padL - padR, plotH = height - padT - padB, n = labels.length;
-  const x = i => padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+  const x = CHART_ALIGN ? slotX(padL, plotW, n) : (i => padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW));
   const ya = v => padT + (aHi - v) / (aHi - aLo) * plotH, yb = v => padT + (bHi - v) / (bHi - bLo) * plotH;
   const path = (vals, y) => vals.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join(" ");
   const grid = TA.ticks.map((va, i) => { const yy = ya(va).toFixed(1); return `<line x1="${padL}" y1="${yy}" x2="${width - padR}" y2="${yy}" stroke="var(--divider)"/>
