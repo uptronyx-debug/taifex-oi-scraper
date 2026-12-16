@@ -12,6 +12,8 @@
  *      已加入主畫面或用電腦瀏覽時自動隱藏。
  * 顯示規則：只在手機／平板的瀏覽器（不是已安裝的 APP 模式）；
  *   自動提示卡關閉後 30 天內不再出現；固定入口不受影響。
+ * APP 模式（已加到主畫面）：沒有網址列與上一頁，點到其他網站會回不來，
+ *   所以連到其他網站（不同網域）的連結一律開新視窗；同網站的連結與一般瀏覽器照舊。
  * 配色：沿用網站的 CSS 變數（--surface、--text、--text-muted、--divider、--accent），
  *   也可用 --a2hs-bg、--a2hs-fg、--a2hs-muted、--a2hs-line、--a2hs-accent 覆寫。
  */
@@ -134,6 +136,19 @@
     if (t) { e.preventDefault(); openGuide(); }
   });
   window.uxA2hs = { open: openGuide };
+
+  // APP 模式：站外連結開新視窗，關掉就回到原本的 APP（2026-12-17）
+  document.addEventListener("click", function (e) {
+    if (!standalone || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.hasAttribute("download")) return;
+    var tg = (a.getAttribute("target") || "").toLowerCase();
+    if (tg && tg !== "_self") return;
+    var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (!/^https?:$/.test(u.protocol) || u.origin === location.origin) return;
+    e.preventDefault();
+    window.open(u.href, "_blank", "noopener");
+  });
 
   function start() { syncEntries(); setTimeout(maybeShowCard, 2500); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
