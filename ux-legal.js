@@ -27,7 +27,8 @@
     "position:fixed;z-index:961;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,600px);max-height:min(86dvh,760px);display:flex;flex-direction:column;",
     "background:var(--b);color:var(--f);border:1px solid var(--l);border-bottom:none;border-radius:18px 18px 0 0;box-sizing:border-box;font-family:inherit;box-shadow:0 -8px 30px rgba(0,0,0,.18)}",
     ".uxl-mask{position:fixed;inset:0;z-index:960;background:rgba(28,26,23,.55)}",
-    ".uxl-hd{padding:18px 20px 10px}",
+    ".uxl-hd{padding:18px 20px 10px;background:none;border:0;position:static;box-shadow:none}",
+    ".uxl-hd h3,.uxl-hd p{background:none;border:0}",
     ".uxl-hd h3{margin:0;font-family:'Noto Serif TC','Songti TC','PMingLiU',serif;font-size:18px;font-weight:700;letter-spacing:.04em}",
     ".uxl-hd p{margin:4px 0 0;font-size:12.5px;color:var(--m)}",
     ".uxl-bd{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 20px 8px;font-size:13.5px;line-height:1.8}",
@@ -97,7 +98,7 @@
     mask = document.createElement("div"); mask.className = "uxl-mask"; mask.onclick = close;
     sheet = document.createElement("div"); sheet.className = "uxl-sheet";
     sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-labelledby", "uxlTitle");
-    sheet.innerHTML = '<header class="uxl-hd"><h3 id="uxlTitle">' + esc(cfg.title) + '</h3><p></p></header>' +
+    sheet.innerHTML = '<div class="uxl-hd"><h3 id="uxlTitle">' + esc(cfg.title) + '</h3><p></p></div>' +
       '<div class="uxl-bd"><p class="uxl-msg">載入中…</p></div>' +
       '<div class="uxl-ft"><button type="button" class="uxl-ok">關閉</button></div>';
     sheet.querySelector(".uxl-ok").onclick = close;
