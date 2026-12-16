@@ -812,7 +812,7 @@
     :root{ --card-bg:var(--bg); }
     html, body{ height:100%; overflow:hidden; }
     .wrap{
-      height:100dvh; max-width:960px; margin:0 auto;
+      height:var(--app-h, 100dvh); max-width:960px; margin:0 auto;
       padding:20px 24px 0;
       display:flex; flex-direction:column; min-height:0; overflow:hidden;
     }
@@ -1046,7 +1046,10 @@
   .foot-copy{ justify-content:center; align-items:center; text-align:center; margin-top:10px; gap:4px 10px; }
 
   @media (max-width:1024px){
-    .subnav-wrap{ top:0; margin:0 -2px 2px; padding:8px 2px 10px; }
+    /* 小分頁：貼齊主分頁下緣的整條橫列（滿版底色＋下緣淡出），不再像浮在內容上的膠囊；top 抵銷分頁框的上內距，避免上方露出一條內容 */
+    .subnav-wrap{ top:-6px; margin:-6px -24px 2px; padding:10px 24px 10px; }
+    .subnav-wrap::after{ content:""; position:absolute; left:0; right:0; top:100%; height:12px; pointer-events:none;
+      background:linear-gradient(var(--bg), color-mix(in srgb, var(--bg) 0%, transparent)); }
     .subnav{ display:flex; width:100%; }
     .subnav button{ flex:1 1 auto; padding:6px 8px; font-size:13px; }
   }
@@ -1263,6 +1266,20 @@
     if (window.ResizeObserver) { const ro = new ResizeObserver(setStick); ro.observe(document.querySelector('header'), { box: 'border-box' }); ro.observe(document.querySelector('.tabs'), { box: 'border-box' }); }
     document.querySelector('header').addEventListener('transitionend', setStick);
   });
+})();
+// APP 模式：從站外視窗（按 X）回來後，iOS 可能留著錯的視窗高度或捲動位置，讓分頁框被切掉一半。回到畫面時重新量高度並歸零（2026-12-17）
+(() => {
+  const fix = () => {
+    if (!matchMedia('(max-width:1024px)').matches) return;
+    document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
+    if (window.scrollY || document.documentElement.scrollTop) window.scrollTo(0, 0);
+  };
+  const later = () => { fix(); setTimeout(fix, 120); setTimeout(fix, 450); };
+  addEventListener('pageshow', later); addEventListener('focus', later); addEventListener('resize', fix);
+  addEventListener('orientationchange', later);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') later(); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', fix);
+  document.addEventListener('DOMContentLoaded', fix);
 })();
 const stickTop = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--stick-2')) || 92;
 </script>
