@@ -871,7 +871,7 @@
     .tabs{ margin:0 -14px; padding:0 8px; }
     .tab{ flex:0 0 auto; font-size:13px; padding:10px 4px; min-height:40px; }
     .tab-pager{ margin:0 -14px; }
-    .tab-panel{ padding:6px 14px calc(20px + env(safe-area-inset-bottom, 0px)); }
+    .tab-panel{ padding:6px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
   }
   @media (max-width:420px){
     .trend-table{ font-size:10.5px; }
@@ -1207,7 +1207,7 @@
   @media (min-width:1025px){ .tab-panel > footer{ display:none !important; } }
   /* 頁尾（資料來源、更新、瀏覽、版權）一律置底：內容不滿一頁時貼在最下方，不會飄在中間 */
   @media (min-width:1025px){
-    .wrap{ min-height:100vh; display:flex; flex-direction:column; padding-bottom:28px; }
+    .wrap{ min-height:100vh; display:flex; flex-direction:column; padding-bottom:12px; }
     .wrap > *{ flex-shrink:0; }
     .wrap > footer{ margin-top:auto; }
     .wrap > .tab-pager{ margin-bottom:40px; }
