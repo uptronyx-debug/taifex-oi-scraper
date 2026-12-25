@@ -21,6 +21,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scraper_tx_months as txm  # noqa: E402
+import taifex_api  # noqa: E402
 
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
 CSV_PATH = os.path.join(DATA_DIR, "tx_night.csv")
@@ -35,6 +36,7 @@ def _post(date_str, retries=4):
         try:
             r = requests.post(txm.URL, data={"queryDate": date_str, "MarketCode": "1", "commodity_id": "TX"},
                               headers=txm.HEADERS, timeout=30)
+            taifex_api.check_blocked(r)
             r.raise_for_status()
             if "</html>" not in r.text.lower():
                 raise requests.exceptions.ChunkedEncodingError("回應不完整")
@@ -47,7 +49,29 @@ def _post(date_str, retries=4):
     raise last
 
 
+def fetch_api(query):
+    """網頁被擋時改用官方 OpenAPI：query 當天的「盤後」＝前一個交易日 15:00 開始的夜盤"""
+    rows = []
+    for r in taifex_api.rows_on(taifex_api.FUT, query):
+        m = r["ContractMonth(Week)"]
+        if r["Contract"] != "TX" or r["TradingSession"] != "盤後" or not re.fullmatch(r"\d{6}", m):
+            continue
+        v = [taifex_api.num(r[k]) for k in ("Open", "High", "Low", "Last")]
+        if all(v):
+            rows.append([taifex_api.prev_trading(query), query, m] + v)
+    return min(rows, key=lambda x: x[2]) if rows else None
+
+
 def fetch(query):
+    if not taifex_api.www_blocked():
+        try:
+            return fetch_www(query)
+        except taifex_api.Blocked:
+            pass
+    return fetch_api(query)
+
+
+def fetch_www(query):
     r = _post(query)
     m = re.search(r"日期\s*[:：]?\s*(\d{4}/\d{1,2}/\d{1,2})", r.text)
     shown = m.group(1) if m else None

@@ -3,6 +3,7 @@
 
 用法：
     python tools/check_today.py pre    # 決定這次要不要跑（輸出 skip=true/false 給 GitHub Actions）
+    python tools/check_today.py open   # 只看今天是不是交易日（清晨抓夜盤用）
     python tools/check_today.py post   # 跑完後確認今天的資料是否齊全，決定綠勾或紅叉
 
 判斷規則：
@@ -56,6 +57,13 @@ def output(key, value):
 
 def holiday_name(day):
     """回傳證交所休市日名稱；不是休市日回傳 None；查不到（網路問題）也回傳 None，照常執行"""
+    # 證交所網頁年底就換成隔年的表，先查自己存的那份
+    with open(os.path.join(ROOT, "tools", "holidays.json"), encoding="utf-8") as f:
+        saved = json.load(f)
+    if day.year in saved["years"]:
+        name = saved["dates"].get(day.strftime("%Y-%m-%d"))
+        if name:
+            return name
     url = f"https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json&queryYear={day.year}"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -133,6 +141,13 @@ def pre():
     output("skip", "false")
 
 
+def open_day():
+    now = now_taipei()
+    name = "週末" if now.weekday() >= 5 else holiday_name(now)
+    print(f"{now:%Y/%m/%d} " + (f"休市（{name}），不執行" if name else "是交易日"))
+    output("skip", "true" if name else "false")
+
+
 def post():
     now = now_taipei()
     day_str = now.strftime("%Y/%m/%d")
@@ -149,6 +164,11 @@ def post():
         print(f"ℹ️ {day_str} 尚缺：{'、'.join(missing)}（{'尚未公布，之後會再補抓' if traded else '今天沒有交易資料，視為休市或尚未公布'}）")
         return
     if len(missing) == len(FILES):
+        sys.path.insert(0, ROOT)
+        import taifex_api
+        if taifex_api.www_blocked() and taifex_api.api_error() and now.hour >= LATE_HOUR:
+            print(f"❌ 期交所網頁拒絕連線，OpenAPI 也讀不到（{taifex_api.api_error()}），不是休市，請檢查")
+            sys.exit(1)
         print(f"ℹ️ {day_str} 所有來源都還沒有資料（盤後資料尚未公布，或臨時休市），不視為錯誤")
         return
     if now.hour < LATE_HOUR:
@@ -159,4 +179,4 @@ def post():
 
 
 if __name__ == "__main__":
-    {"pre": pre, "post": post}[sys.argv[1]]()
+    {"pre": pre, "post": post, "open": open_day}[sys.argv[1]]()

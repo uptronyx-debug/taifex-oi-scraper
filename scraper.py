@@ -38,6 +38,8 @@ from datetime import datetime, timedelta
 import requests
 from bs4 import BeautifulSoup
 
+import taifex_api
+
 TARGET_URL = "https://www.taifex.com.tw/cht/3/callsAndPutsDate"
 CSV_PATH = os.path.join(os.environ.get("DATA_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")), "txo_oi.csv")
 
@@ -167,11 +169,37 @@ def _parse_table(html, expected_date):
     return records, displayed_date
 
 
+def fetch_api(date_str):
+    """網頁被擋時改用官方 OpenAPI（欄位與網頁相同，只有最新一天）"""
+    records = []
+    for r in taifex_api.rows_on(taifex_api.INST_OPT, date_str):
+        inv = {"自營商": "dealer", "外資及陸資": "foreign", "外資": "foreign"}.get(r["Item"])
+        cp = {"CALL": "call", "PUT": "put", "買權": "call", "賣權": "put"}.get(r["CallPut"])
+        if r["ContractCode"] != TARGET_PRODUCT or not inv or not cp:
+            continue
+        n = taifex_api.num
+        records.append({
+            "date": date_str, "option_type": cp, "investor_type": inv,
+            "oi_buy_volume": n(r["OpenInterest(Long)"]), "oi_buy_value_k": n(r["ContractValueofOpenInterest(Long)(Thousands)"]),
+            "oi_sell_volume": n(r["OpenInterest(Short)"]), "oi_sell_value_k": n(r["ContractValueofOpenInterest(Short)(Thousands)"]),
+            "oi_net_volume": n(r["OpenInterest(Net)"]), "oi_net_value_k": n(r["ContractValueofOpenInterest(Net)(Thousands)"]),
+        })
+    if not records:
+        return []
+    if len(records) != 4 or all(r["oi_buy_volume"] == 0 and r["oi_sell_volume"] == 0 for r in records):
+        print(f"  ⚠️  {date_str} OpenAPI 未平倉尚未公布，不寫入")
+        return []
+    print(f"  ✅ 成功抓到 {date_str} 的資料（{len(records)} 筆，OpenAPI）")
+    return records
+
+
 def fetch_one_day(date_str, session=None):
     """
     抓單一日期的資料。date_str 格式 'YYYY/MM/DD'。
     回傳 list[dict]（可能是空 list，代表當天非交易日或抓不到資料）。
     """
+    if taifex_api.www_blocked():
+        return fetch_api(date_str)
     sess = session or requests.Session()
 
     last_error = None
@@ -180,7 +208,10 @@ def fetch_one_day(date_str, session=None):
                    for k, v in candidate.items()}
         try:
             resp = sess.post(TARGET_URL, data=payload, headers=HEADERS, timeout=20)
+            taifex_api.check_blocked(resp)
             resp.raise_for_status()
+        except taifex_api.Blocked:
+            return fetch_api(date_str)
         except requests.RequestException as e:
             last_error = e
             continue

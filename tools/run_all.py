@@ -32,9 +32,11 @@ JOB_SCRAPERS = {
         ("選擇權情緒刻度", ["scraper_skew.py"]),
         ("正2 ETF 期貨", ["scraper_etf_fut.py"]),
         ("加權指數開高低收", ["scraper_taiex_ohlc.py"]),
+        ("夜盤高低", ["scraper_tx_night.py"]),    # 清晨抓不到時，盤後補上
         ("價位梯", ["price_ladder.py"]),
     ],
     "margin": [
+        ("期交所補抓", ["tools/taifex_catchup.py"]),
         ("融資餘額", ["scraper_margin.py"]),
         ("個股融資排行", ["scraper_margin_top.py"]),
         ("外資持股市值", ["scraper_foreign_hold.py"]),

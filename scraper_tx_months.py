@@ -21,6 +21,8 @@ from datetime import datetime, timedelta
 import pandas as pd
 import requests
 
+import taifex_api
+
 URL = "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
 CSV_PATH = os.path.join(DATA_DIR, "tx_month_oi.csv")
@@ -52,6 +54,7 @@ def _post(date_str, retries=4):
         try:
             r = requests.post(URL, data={"queryDate": date_str, "MarketCode": "0", "commodity_id": "TX"},
                               headers=HEADERS, timeout=30)
+            taifex_api.check_blocked(r)
             r.raise_for_status()
             if "</html>" not in r.text.lower():
                 raise requests.exceptions.ChunkedEncodingError("回應不完整")
@@ -70,7 +73,35 @@ def _flat(col):
     return re.sub(r"\s+", "", str(col))
 
 
+def fetch_api(date_str):
+    """網頁被擋時改用官方 OpenAPI；網頁的「合計成交量」＝日盤＋夜盤"""
+    vol, records = {}, []
+    rows = [r for r in taifex_api.rows_on(taifex_api.FUT, date_str)
+            if r["Contract"] == "TX" and re.fullmatch(r"\d{6}", r["ContractMonth(Week)"])]
+    for r in rows:
+        vol[r["ContractMonth(Week)"]] = vol.get(r["ContractMonth(Week)"], 0) + taifex_api.num(r["Volume"])
+    for r in rows:
+        if r["TradingSession"] == "一般":
+            m = r["ContractMonth(Week)"]
+            records.append({"date": date_str, "contract": m, "settle": taifex_api.num(r["SettlementPrice"]),
+                            "volume": vol[m], "oi": taifex_api.num(r["OpenInterest"])})
+    records.sort(key=lambda r: r["contract"])
+    if records and sum(r["oi"] for r in records) == 0:
+        print(f"  ⚠️ {date_str}：OpenAPI 未沖銷量尚未公布，不寫入")
+        return []
+    return records
+
+
 def fetch(date_str, debug=False):
+    if not taifex_api.www_blocked():
+        try:
+            return fetch_www(date_str, debug)
+        except taifex_api.Blocked:
+            pass
+    return fetch_api(date_str)
+
+
+def fetch_www(date_str, debug=False):
     r = _post(date_str)
     m = re.search(r"日期\s*[:：]?\s*(\d{4}/\d{1,2}/\d{1,2})", r.text)
     shown = m.group(1) if m else None

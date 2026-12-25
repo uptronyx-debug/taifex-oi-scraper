@@ -21,6 +21,8 @@ from datetime import datetime, timedelta
 import pandas as pd
 import requests
 
+import taifex_api
+
 URL = "https://www.taifex.com.tw/cht/3/futContractsDate"
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
 CSV_PATH = os.path.join(DATA_DIR, "fut_oi.csv")
@@ -57,6 +59,7 @@ def _post(date_str, retries=4):
     for i in range(retries):
         try:
             r = requests.post(URL, data={"queryDate": date_str, "commodityId": ""}, headers=HEADERS, timeout=30)
+            taifex_api.check_blocked(r)
             r.raise_for_status()
             if "</html>" not in r.text.lower():
                 raise requests.exceptions.ChunkedEncodingError("回應不完整")
@@ -69,7 +72,35 @@ def _post(date_str, retries=4):
     raise last
 
 
+def fetch_api(date_str):
+    """網頁被擋時改用官方 OpenAPI"""
+    n, records = taifex_api.num, []
+    for r in taifex_api.rows_on(taifex_api.INST_FUT, date_str):
+        inv = "foreign" if r["Item"].startswith("外資") else INVESTORS.get(r["Item"])
+        if r["ContractCode"] not in PRODUCTS or not inv:
+            continue
+        records.append({
+            "date": date_str, "product": PRODUCTS[r["ContractCode"]], "investor_type": inv,
+            "oi_long_volume": n(r["OpenInterest(Long)"]), "oi_long_value_k": n(r["ContractValueofOpenInterest(Long)(Thousands)"]),
+            "oi_short_volume": n(r["OpenInterest(Short)"]), "oi_short_value_k": n(r["ContractValueofOpenInterest(Short)(Thousands)"]),
+            "oi_net_volume": n(r["OpenInterest(Net)"]), "oi_net_value_k": n(r["ContractValueofOpenInterest(Net)(Thousands)"]),
+        })
+    if records and all(r["oi_long_volume"] == 0 and r["oi_short_volume"] == 0 for r in records):
+        print(f"  ⚠️ {date_str}：OpenAPI 未平倉尚未公布，不寫入")
+        return []
+    return records
+
+
 def fetch(date_str):
+    if not taifex_api.www_blocked():
+        try:
+            return fetch_www(date_str)
+        except taifex_api.Blocked:
+            pass
+    return fetch_api(date_str)
+
+
+def fetch_www(date_str):
     """回傳 list[dict]；非交易日或頁面日期不符時回傳 []"""
     r = _post(date_str)
     m = re.search(r"日期\s*(\d{4}/\d{1,2}/\d{1,2})", r.text)

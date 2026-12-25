@@ -16,6 +16,8 @@ from datetime import datetime, timedelta
 import pandas as pd
 import requests
 
+import taifex_api
+
 TARGET_URL = "https://www.taifex.com.tw/cht/3/optDailyMarketReport"
 HEADERS = {
     "User-Agent": (
@@ -64,6 +66,7 @@ def _post_with_retry(payload, date_str):
             resp = requests.post(
                 TARGET_URL, data=payload, headers=HEADERS, timeout=30
             )
+            taifex_api.check_blocked(resp)
             resp.raise_for_status()
             # 有時候回應會被截斷成不完整的 HTML，但不一定會被 requests
             # 判定為例外，這裡額外檢查一下內容是否明顯不完整。
@@ -89,7 +92,41 @@ def _post_with_retry(payload, date_str):
     raise last_exc
 
 
+def fetch_api(date_str):
+    """網頁被擋時改用官方 OpenAPI；到期日由契約代碼推算"""
+    day = date_str.replace("/", "-")
+    rows = []
+    for r in taifex_api.rows_on(taifex_api.OPT, date_str):
+        if r["Contract"] != "TXO" or r["TradingSession"] != "一般":
+            continue
+        e = taifex_api.expiry(r["ContractMonth(Week)"])
+        if e and e.isoformat() > day:
+            rows.append((e, r))
+    if not rows:
+        return [], None
+    near = min(e for e, _ in rows)
+    code = next(r["ContractMonth(Week)"] for e, r in rows if e == near)
+    records = [{
+        "expiry": int(near.strftime("%Y%m%d")), "expiry_code": code, "strike": _clean_number(r["StrikePrice"]),
+        "option_type": "call" if "買" in r["CallPut"] or r["CallPut"].upper().startswith("C") else "put",
+        "open_interest": taifex_api.num(r["OpenInterest"]),
+    } for e, r in rows if e == near]
+    if sum(r["open_interest"] for r in records) == 0:
+        print(f"  ⚠️ {date_str} OpenAPI 未平倉量全部為 0（尚未公布），不寫入")
+        return [], code
+    return records, code
+
+
 def fetch_strike_oi(date_str):
+    if not taifex_api.www_blocked():
+        try:
+            return fetch_strike_oi_www(date_str)
+        except taifex_api.Blocked:
+            pass
+    return fetch_api(date_str)
+
+
+def fetch_strike_oi_www(date_str):
     """
     date_str 格式：YYYY/MM/DD
     回傳 (records, nearest_expiry_code)

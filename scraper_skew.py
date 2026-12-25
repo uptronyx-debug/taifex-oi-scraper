@@ -24,6 +24,7 @@ import requests
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ROOT)
 import skew_gauge  # noqa: E402
+import taifex_api  # noqa: E402
 
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(ROOT, "data"))
 OPT_DIR = os.path.join(DATA_DIR, "txo_opt_daily")
@@ -54,14 +55,14 @@ def now_taipei():
 
 def _clean_float_str(val):
     s = val.strip().replace(",", "")
-    if s in ("", "-", "－"):
+    if s in ("", "-", "－", "NULL"):
         return ""
     return str(float(s))
 
 
 def _clean_int_str(val):
     s = val.strip().replace(",", "")
-    if s in ("", "-", "－"):
+    if s in ("", "-", "－", "NULL"):
         return ""
     return str(int(float(s)))
 
@@ -78,6 +79,7 @@ def _post_with_retry(payload, date_str):
     for attempt in range(1, MAX_RETRIES + 1):
         try:
             resp = requests.post(TARGET_URL, data=payload, headers=HEADERS, timeout=30)
+            taifex_api.check_blocked(resp)
             resp.raise_for_status()
             return resp
         except (
@@ -96,7 +98,53 @@ def _post_with_retry(payload, date_str):
     raise last_exc
 
 
+def _check_complete(records, target_iso):
+    if not records:
+        return []
+    cps = {r["cp"] for r in records}
+    if len(records) < 500 or cps != {"C", "P"}:
+        print(f"  ⚠️ {target_iso} 回應不完整，視為尚未公布（{len(records)} 筆，cp={sorted(cps)}）")
+        return []
+    if not any(r["settle"] or r["close"] or (r["oi"] not in ("", "0")) for r in records):
+        return []
+    return records
+
+
+def fetch_api(date_slash):
+    """網頁被擋時改用官方 OpenAPI；到期日由契約代碼推算"""
+    target_iso = date_slash.replace("/", "-")
+    records = []
+    for r in taifex_api.rows_on(taifex_api.OPT, date_slash):
+        if r["Contract"] != "TXO" or r["TradingSession"] != "一般":
+            continue
+        strike = _clean_float_str(r["StrikePrice"])
+        if not strike:
+            continue
+        e = taifex_api.expiry(r["ContractMonth(Week)"])
+        records.append({
+            "d": target_iso, "contract": r["ContractMonth(Week)"], "exp_date": e.isoformat() if e else "",
+            "strike": strike, "cp": "C" if "買" in r["CallPut"] else "P",
+            "oi": _clean_int_str(r["OpenInterest"]), "settle": _clean_float_str(r["SettlementPrice"]),
+            "close": _clean_float_str(r["Close"]), "bid": _clean_float_str(r["BestBid"]), "ask": _clean_float_str(r["BestAsk"]),
+        })
+    records = _check_complete(records, target_iso)
+    # 只有夜盤或結算價還沒出來時不能寫入（寫入後當天就不會再抓）
+    if records and not (any(r["settle"] for r in records) and any(r["oi"] not in ("", "0") for r in records)):
+        print(f"  ⚠️ {target_iso} OpenAPI 結算價或未平倉尚未公布，不寫入")
+        return []
+    return records
+
+
 def fetch_opt_day(date_slash):
+    if not taifex_api.www_blocked():
+        try:
+            return fetch_opt_day_www(date_slash)
+        except taifex_api.Blocked:
+            pass
+    return fetch_api(date_slash)
+
+
+def fetch_opt_day_www(date_slash):
     """抓取指定日期（YYYY/MM/DD）臺指選擇權一般交易時段行情。未公布或休市回傳 []。"""
     target_iso = date_slash.replace("/", "-")
     payload = {
@@ -146,15 +194,7 @@ def fetch_opt_day(date_slash):
             "ask": _clean_float_str(row[13]),
         })
 
-    if not records:
-        return []
-    cps = {r["cp"] for r in records}
-    if len(records) < 500 or cps != {"C", "P"}:
-        print(f"  ⚠️ {target_iso} 回應不完整，視為尚未公布（{len(records)} 筆，cp={sorted(cps)}）")
-        return []
-    if not any(r["settle"] or r["close"] or (r["oi"] not in ("", "0")) for r in records):
-        return []
-    return records
+    return _check_complete(records, target_iso)
 
 
 def write_daily_gz(path, rows):

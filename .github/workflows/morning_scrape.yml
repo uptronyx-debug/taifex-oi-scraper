@@ -22,18 +22,26 @@ jobs:
       TZ: Asia/Taipei
     steps:
       - uses: actions/checkout@v4
+      - name: 今天是交易日才執行
+        id: day
+        run: python3 tools/check_today.py open
       - uses: actions/setup-python@v5
+        if: steps.day.outputs.skip != 'true'
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt
-      - name: 抓夜盤高低，重算價位梯
+      - if: steps.day.outputs.skip != 'true'
+        run: pip install -r requirements.txt
+      - name: 抓夜盤高低、補前一交易日缺的資料，重算價位梯
+        if: steps.day.outputs.skip != 'true'
         run: |
           python scraper_tx_night.py
+          python tools/taifex_catchup.py
           python price_ladder.py
       - name: commit
+        if: steps.day.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          for f in data/tx_night.csv data/price_ladder.json; do [ -f "$f" ] && git add "$f"; done
-          git diff --staged --quiet && echo "沒有新資料" || git commit -m "auto: 夜盤高低、價位梯 $(date +%Y-%m-%d)"
+          git add data
+          git diff --staged --quiet && echo "沒有新資料" || git commit -m "auto: 夜盤高低、補抓、價位梯 $(date +%Y-%m-%d)"
           for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep 5; done
