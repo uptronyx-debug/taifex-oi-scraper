@@ -1,0 +1,19 @@
+name: probe-openapi
+on:
+  push:
+    branches: [probe-openapi]
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    env: {TZ: Asia/Taipei}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q -r requirements.txt
+      - run: |
+          for f in txo_oi txo_strike_oi fut_oi tx_month_oi; do sed -i '/^2026\/12\/24,/d' data/$f.csv; done
+          sed -i '/^2026-12-24,/d' data/txo_skew.csv; rm data/txo_opt_daily/2026-12-24.csv.gz; sed -i '/,2026\/12\/24,/d' data/tx_night.csv
+          python tools/taifex_catchup.py; python price_ladder.py
+          for f in txo_oi txo_strike_oi fut_oi tx_month_oi tx_night; do git diff --quiet -- data/$f.csv && echo "PROBE same $f" || echo "PROBE diff $f"; done
+          git diff --stat -- data
